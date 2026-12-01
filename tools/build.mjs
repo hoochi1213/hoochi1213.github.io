@@ -8,8 +8,19 @@ import {fileURLToPath} from 'node:url';
 import {UPDATED, UPDATED_KO, PRICE_CHECK, CAM_SLUG, FILM_PAGES, PROCESS, FAQ, PHOTO_CREDIT, LABS, LAB_REGIONS, LAB_REGION_PAGES, LABS_SRC, MAIL_LABS, GUIDES, MODELS, STATUS_SRC, FUJI_LIVE, FUJI_GONE, COMPARES} from './pages-data.mjs';
 import {FILM_DEEP} from './film-deep.mjs';
 import {GUIDE_MORE} from './guide-more.mjs';
-import {CAM_DEEP} from './cam-deep.mjs';
-const camDeep = k => (CAM_DEEP[k] || []).map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('\n');
+import {CAM_DEEP, CAM_DEEP2} from './cam-deep.mjs';
+import {FILM_PICK} from './film-pick.mjs';
+
+// 필름 감도별 기본 노출표 (써니 16 기준 EV100 값 → 이 필름의 감도로 환산)
+const SHUTTERS = [1/4000,1/2000,1/1000,1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4,1/2,1];
+const shutterTxt = t => t >= 1 ? `${t}초` : `1/${Math.round(1 / t)}초`;
+const LIGHTS = [['맑은 날, 또렷한 그림자',15,8],['옅은 구름',14,8],['흐린 날',13,5.6],['맑은 날 그늘',12,4],['해 지기 직전',11,2.8],['밝은 창가',9,2],['보통 실내 조명',6,2]];
+const expTable = iso => { const add = Math.log2(iso / 100);
+  return `<div class="scroll"><table class="labtbl"><thead><tr><th>빛 상황</th><th>조리개</th><th>셔터 속도</th></tr></thead><tbody>${LIGHTS.map(([n, ev, f]) => {
+    const t = f * f / 2 ** (ev + add); const s = SHUTTERS.reduce((a, b) => Math.abs(Math.log2(b / t)) < Math.abs(Math.log2(a / t)) ? b : a);
+    const warn = t > 1 ? ' (삼각대 필요, 1초 이상)' : s >= 1/30 ? ' (손떨림 주의)' : '';
+    return `<tr><td>${n}</td><td class="n">f/${f}</td><td class="n">${shutterTxt(s)}${warn}</td></tr>`; }).join('')}</tbody></table></div>`; };
+const camDeep = k => [...(CAM_DEEP[k] || []), ...(CAM_DEEP2[k] || [])].map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('\n');
 import {NOTES} from './notes-data.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -299,6 +310,11 @@ FILM_PAGES.forEach((f0, i) => {
 </div>
 <h2>이 필름에 대해</h2><p>${esc(f.more)}</p>
 ${(FILM_DEEP[f.slug] || []).map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join('\n')}
+<h2>ISO ${f.iso}일 때 기본 노출</h2>
+<p>노출계가 없거나 결과를 미리 가늠하고 싶을 때 쓰는 출발점입니다. <a href="../../guide/sunny-16/">써니 16</a> 규칙을 이 필름의 감도로 환산했습니다.${f.p === 'e6' ? ' 슬라이드 필름은 관용도가 좁으니 노출계로 한 번 더 확인하세요.' : ' 네거티브 필름이라 애매하면 셔터를 한 칸 느리게(밝게) 두는 편이 안전합니다.'}</p>
+${expTable(f.iso)}
+<p class="meta">같은 노출을 유지하면서 조리개를 한 칸 열면 셔터는 한 칸 빠르게 바꿉니다. 실제 빛은 장소와 계절에 따라 다르니 참고값으로 쓰세요.</p>
+${FILM_PICK[f.slug] ? `<h2>비슷한 필름과 고르는 법</h2><p>${FILM_PICK[f.slug]}</p>` : ''}
 <h2>현상</h2><p>${pr[1]}</p>
 <h2>어울리는 카메라</h2><div class="links">${f.cams.map(k => `<a class="chip" href="../../camera/${CAM_SLUG[k]}/">${esc(camByKey[k].n)}</a>`).join('')}</div>
 <h2>비슷한 필름</h2><div class="links">${f.alt.map(s => `<a class="chip" href="../${s}/">${esc(filmBySlug[s].n)}</a>`).join('')}</div>${COMPARES.filter(c => c.a === f.slug || c.b === f.slug).map(c => `
