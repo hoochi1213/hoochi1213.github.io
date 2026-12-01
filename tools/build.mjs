@@ -7,6 +7,10 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {UPDATED, UPDATED_KO, PRICE_CHECK, CAM_SLUG, FILM_PAGES, PROCESS, FAQ, PHOTO_CREDIT, LABS, LAB_REGIONS, LAB_REGION_PAGES, LABS_SRC, MAIL_LABS, GUIDES, MODELS, STATUS_SRC, FUJI_LIVE, FUJI_GONE, COMPARES} from './pages-data.mjs';
 import {FILM_DEEP} from './film-deep.mjs';
+import {GUIDE_MORE} from './guide-more.mjs';
+import {CAM_DEEP} from './cam-deep.mjs';
+const camDeep = k => (CAM_DEEP[k] || []).map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('\n');
+import {NOTES} from './notes-data.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://hoochi1213.github.io/';
@@ -132,7 +136,7 @@ const head = ({title, desc, url, img, ld}) => `<!doctype html>
   <div class="wrap">
     <a class="logo" href="../../"><b>36 EXP.</b><span class="mono">Film Archive</span></a>
     <nav class="nav" aria-label="메뉴">
-      <a href="../../#quiz">필름 테스트</a><a href="../../guide/">가이드</a><a href="../../camera/">카메라</a><a href="../../film/">필름</a><a href="../../prices/">가격·단종</a><a href="../../#develop">현상</a><a href="../../lab/">현상소</a><a href="../../faq/">자주 묻는 질문</a>
+      <a href="../../#quiz">필름 테스트</a><a href="../../guide/">가이드</a><a href="../../camera/">카메라</a><a href="../../film/">필름</a><a href="../../prices/">가격·단종</a><a href="../../#develop">현상</a><a href="../../lab/">현상소</a><a href="../../faq/">자주 묻는 질문</a><a href="../../notes/">사진 노트</a>
     </nav>
   </div>
 </header>
@@ -146,7 +150,7 @@ const foot = photos => `
 </main>
 <footer class="wrap pagefoot">
   <p>36 EXP.는 필름 사진을 처음 시작하는 사람을 위한 개인 아카이브입니다. 가격은 ${UPDATED_KO} 기준의 대략적인 참고치입니다.</p>
-  <nav class="sitelinks" aria-label="사이트 정보"><a href="../../about/">소개</a> · <a href="../../gallery/">직접 찍은 사진</a> · <a href="../../contact/">문의</a> · <a href="../../privacy/">개인정보처리방침</a> · <a href="../../terms/">이용약관</a></nav>
+  <nav class="sitelinks" aria-label="사이트 정보"><a href="../../about/">소개</a> · <a href="../../gallery/">직접 찍은 사진</a> · <a href="../../notes/">사진 노트</a> · <a href="../../contact/">문의</a> · <a href="../../privacy/">개인정보처리방침</a> · <a href="../../terms/">이용약관</a></nav>
   ${creditList(photos)}
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "caf3a7a3608e4a4e802395a9ab54a818"}'></script><!-- End Cloudflare Web Analytics -->
@@ -220,6 +224,7 @@ for (const c of CAMS) {
     ${m.films.length ? `<h2>어울리는 필름</h2><div class="links">${m.films.map(f => `<a class="chip" href="${filmLink(f)}">${esc(f)}</a>`).join('')}</div>` : ''}
   </div>
 </div>
+<div style="max-width:760px">${camDeep(c.img)}</div>
 <h2>중고로 살 때 확인할 것</h2>
 <ul class="checks">${checks}</ul>
 <p class="meta">사기 전 순서와 판매처 고르기는 <a href="../../guide/buy-camera/">필름 카메라 처음 살 때 확인할 것</a>에 정리했습니다.</p>
@@ -252,6 +257,7 @@ for (const md of MODELS) {
     <h2>아쉬운 점</h2><ul>${md.bad.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
   </div>
 </div>
+${camDeep(md.slug)}
 <h2>중고로 살 때 확인할 것</h2><ul class="checks">${md.check.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <p>${esc(t.n)} 전반의 점검 방법과 결함 사진은 <a href="../${CAM_SLUG[md.type]}/">${esc(t.n)} 가이드</a>에 있습니다.</p>
 <h2>시세 참고 (해외 판매가, ${UPDATED_KO} 확인)</h2>
@@ -545,6 +551,7 @@ GUIDES.forEach((g, i) => {
 <div class="guide-body">
 <figure class="gallery" style="margin:24px 0 8px"><img src="../../photos/${g.img}" alt="" loading="lazy"></figure>
 ${g.body}
+${GUIDE_MORE[g.slug] || ''}
 </div>
 <h2>다른 가이드</h2><div class="links">${GUIDES.filter(x => x !== g).map(x => `<a class="chip" href="../${x.slug}/">${esc(x.t)}</a>`).join('')}</div>
 <nav class="nextprev" aria-label="다른 가이드"><a href="../${prev.slug}/">◂ ${esc(prev.t)}</a><a href="../${next.slug}/">${esc(next.t)} ▸</a></nav>
@@ -552,6 +559,37 @@ ${g.body}
 });
 listPage('guide', '필름 사진 가이드', '첫 롤 완주부터 필름 넣기, 노출, 자가 현상, 스캔, 보관까지. 필름 사진을 시작할 때 필요한 방법을 단계별로 정리했습니다.',
   GUIDES.map(g => ({href: `${g.slug}/`, img: g.img, n: g.t, tag: '', d: g.s})), 'film.jpg');
+
+// 6-1n) 사진 노트 (운영자가 직접 찍은 사진으로 쓴 글, tools/notes-data.mjs)
+const NOTE_REL = {
+  'bw-alleys': [R.guide('sunny-16'), R.guide('home-bw-develop'), R.film('kodak-tri-x-400'), R.film('ilford-hp5-plus')],
+  'signs-and-letters': [R.film('gold-200'), R.film('portra-400'), R.cam('rf'), R.cam('ps')],
+  'island-coast-color': [R.film('portra-400'), R.film('ektar-100'), R.guide('storage'), R.guide('sunny-16')],
+  'bw-sea-and-sky': [R.film('ilford-fp4-plus'), R.film('kodak-tri-x-400'), R.guide('sunny-16'), R.guide('home-bw-develop')],
+  'window-light-indoors': [R.film('portra-800'), R.film('ilford-hp5-plus'), R.guide('first-roll'), R.cam('ps')],
+};
+NOTES.forEach((n, i) => {
+  const url = `${BASE}notes/${n.slug}/`; urls.push(url);
+  const prev = NOTES[(i + NOTES.length - 1) % NOTES.length], next = NOTES[(i + 1) % NOTES.length];
+  const pic = ([f, cap]) => `<figure class="gallery" style="margin:20px 0 8px"><img src="../../photos/mine/${f}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)} · 운영자 촬영</figcaption></figure>`;
+  const body = n.body.replace(/\{\{(\d+)\}\}/g, (_, k) => pic(n.pics[+k - 1]));
+  const dateKo = n.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일');
+  writeRel(`notes/${n.slug}`, head({title: `${n.t} — 36 EXP. 사진 노트`, desc: n.d, url, img: `mine/${n.pics[0][0]}`, ld: {'@context':'https://schema.org','@graph':[
+    {'@type':'BlogPosting',headline:n.t,description:n.d,image:n.pics.map(p => `${BASE}photos/mine/${p[0]}`),datePublished:n.date,dateModified:n.date,inLanguage:'ko',mainEntityOfPage:url,author:{'@type':'Person',name:'김재현'}},
+    crumbLd([['36 EXP.',BASE],['사진 노트',BASE+'notes/'],[n.t,url]])]}}) + `
+<p class="crumb"><a href="../../">36 EXP.</a> / <a href="../">사진 노트</a> / ${esc(n.t)}</p>
+<h1>${esc(n.t)}</h1>
+<p class="lede">${esc(n.s)}</p>
+<p class="meta">${dateKo} · 글·사진 운영자 · 사진은 현상소 스캔 그대로입니다</p>
+<div class="guide-body" style="max-width:760px">
+${body}
+</div>
+<h2>다른 사진 노트</h2><div class="links">${NOTES.filter(x => x !== n).map(x => `<a class="chip" href="../${x.slug}/">${esc(x.t)}</a>`).join('')}<a class="chip" href="../../gallery/">사진 전체 보기</a></div>
+<nav class="nextprev" aria-label="다른 사진 노트"><a href="../${prev.slug}/">◂ ${esc(prev.t)}</a><a href="../${next.slug}/">${esc(next.t)} ▸</a></nav>
+` + foot([]), [...(NOTE_REL[n.slug] || []), R.lab(), R.faq()]);
+});
+listPage('notes', '사진 노트', '운영자가 필름 카메라로 직접 찍은 사진과 함께, 그 장면을 찍을 때 신경 쓴 노출·구도·필름 선택을 정리한 글입니다.',
+  NOTES.map(n => ({href: `${n.slug}/`, img: `mine/${n.pics[0][0]}`, n: n.t, tag: '', d: n.s})), 'og.jpg');
 
 // 6-1b) 필름 가격·단종 현황
 { const url = `${BASE}prices/`; urls.push(url);
@@ -646,7 +684,7 @@ ${LABS.filter(l => l.r === r).map(l => `<tr><td>${l.u ? `<a href="${l.u}" rel="n
   for (const r of regions) {
     const {slug, near} = LAB_REGION_PAGES[r];
     const ls = LABS.filter(l => l.r === r);
-    const url = `${BASE}lab/${slug}/`; urls.push(url);
+    const url = `${BASE}lab/${slug}/`; // 지역 페이지는 표 중심의 얇은 페이지라 검색 색인·사이트맵에서 제외(애드센스 '가치가 별로 없는 콘텐츠' 대응)
     const base = ls.map(l => l.c[0]).filter(v => v != null).sort((a, b) => a - b);
     const cheap = base.length ? ls.filter(l => l.c[0] === base[0]).map(l => l.n) : [];
     const kk = [['c', '35mm 컬러'], ['bw', '흑백'], ['sl', '슬라이드'], ['m', '120 컬러']].map(([k, t]) => [t, has(ls, k)]);
@@ -656,7 +694,7 @@ ${LABS.filter(l => l.r === r).map(l => `<tr><td>${l.u ? `<a href="${l.u}" rel="n
     const nearLinks = near.filter(n => regions.includes(n)).map(n => `<a class="chip" href="../${LAB_REGION_PAGES[n].slug}/">${n} ${LABS.filter(l => l.r === n).length}</a>`).join('');
     const desc = `${r} 지역 필름 현상소 ${ls.length}곳의 35mm 컬러·흑백·슬라이드·120 현상+스캔 가격과 주소.${base.length ? ` 35mm 컬러 현상+기본 스캔은 ${won(base[0])}원부터.` : ''} 택배로 맡길 수 있는 곳도 함께 정리했습니다.`;
     writeRel(`lab/${slug}`, head({title: `${r} 필름 현상소 ${ls.length}곳 가격 비교 (${UPDATED_KO}) — 36 EXP.`, desc, url, img: 'lab.jpg',
-      ld: {'@context':'https://schema.org','@graph':[crumbLd([['36 EXP.',BASE],['현상소',`${BASE}lab/`],[r,url]])]}}) + `
+      ld: {'@context':'https://schema.org','@graph':[crumbLd([['36 EXP.',BASE],['현상소',`${BASE}lab/`],[r,url]])]}}).replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, follow">') + `
 <p class="crumb"><a href="../../">36 EXP.</a> / <a href="../">현상소</a> / ${r}</p>
 <h1>${r} 필름 현상소와 가격</h1>
 <p class="lede">${r}에서 필름을 맡길 수 있는 현상소 ${ls.length}곳의 가격과 주소입니다. ${kinds}</p>
