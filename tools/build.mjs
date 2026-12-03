@@ -22,6 +22,7 @@ const expTable = iso => { const add = Math.log2(iso / 100);
     return `<tr><td>${n}</td><td class="n">f/${f}</td><td class="n">${shutterTxt(s)}${warn}</td></tr>`; }).join('')}</tbody></table></div>`; };
 const camDeep = k => [...(CAM_DEEP[k] || []), ...(CAM_DEEP2[k] || [])].map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('\n');
 import {NOTES} from './notes-data.mjs';
+import {buildEn} from './en.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://hoochi1213.github.io/';
@@ -161,7 +162,7 @@ const foot = photos => `
 </main>
 <footer class="wrap pagefoot">
   <p>36 EXP.는 필름 사진을 처음 시작하는 사람을 위한 개인 아카이브입니다. 가격은 ${UPDATED_KO} 기준의 대략적인 참고치입니다.</p>
-  <nav class="sitelinks" aria-label="사이트 정보"><a href="../../about/">소개</a> · <a href="../../gallery/">직접 찍은 사진</a> · <a href="../../notes/">사진 노트</a> · <a href="../../play/dice-knights/">쉬어가기 게임</a> · <a href="../../contact/">문의</a> · <a href="../../privacy/">개인정보처리방침</a> · <a href="../../terms/">이용약관</a></nav>
+  <nav class="sitelinks" aria-label="사이트 정보"><a href="../../about/">소개</a> · <a href="../../gallery/">직접 찍은 사진</a> · <a href="../../notes/">사진 노트</a> · <a href="../../play/dice-knights/">쉬어가기 게임</a> · <a href="../../contact/">문의</a> · <a href="../../privacy/">개인정보처리방침</a> · <a href="../../terms/">이용약관</a> · <a href="../../en/" lang="en">English</a></nav>
   ${creditList(photos)}
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "caf3a7a3608e4a4e802395a9ab54a818"}'></script><!-- End Cloudflare Web Analytics -->
@@ -750,6 +751,9 @@ fill('guides', `<p class="pagelinks"><span class="mono">가이드</span> ${GUIDE
 fill('cams', `<p class="pagelinks"><span class="mono">카메라별 가이드</span> ${CAMS.map(c => `<a href="camera/${CAM_SLUG[c.img]}/">${esc(c.n)}</a>`).join(' · ')}</p><p class="pagelinks"><span class="mono">인기 기종</span> ${MODELS.map(md => `<a href="camera/${md.slug}/">${esc(md.n)}</a>`).join(' · ')}</p>`);
 fill('films', `<p class="pagelinks"><span class="mono">필름별 가이드</span> ${FILM_PAGES.map(f => `<a href="film/${f.slug}/">${esc(f.n)}</a>`).join(' · ')}</p><p class="pagelinks"><span class="mono">필름 비교</span> ${COMPARES.map(c => `<a href="compare/${c.slug}/">${esc(c.t)}</a>`).join(' · ')}</p>`);
 fs.writeFileSync(indexPath, index);
+
+// 7-1) 영어판 (/en/, tools/en.mjs)
+buildEn({ROOT, BASE, esc, urls});
 
 // 8) 사이트맵
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
