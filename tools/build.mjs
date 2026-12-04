@@ -162,7 +162,7 @@ const foot = photos => `
 </main>
 <footer class="wrap pagefoot">
   <p>36 EXP.는 필름 사진을 처음 시작하는 사람을 위한 개인 아카이브입니다. 가격은 ${UPDATED_KO} 기준의 대략적인 참고치입니다.</p>
-  <nav class="sitelinks" aria-label="사이트 정보"><a href="../../about/">소개</a> · <a href="../../gallery/">직접 찍은 사진</a> · <a href="../../notes/">사진 노트</a> · <a href="../../play/dice-knights/">쉬어가기 게임</a> · <a href="../../contact/">문의</a> · <a href="../../privacy/">개인정보처리방침</a> · <a href="../../terms/">이용약관</a> · <a href="../../en/" lang="en">English</a></nav>
+  <nav class="sitelinks" aria-label="사이트 정보"><a href="../../about/">소개</a> · <a href="../../gallery/">직접 찍은 사진</a> · <a href="../../notes/">사진 노트</a> · <a href="../../play/">게임</a> · <a href="../../contact/">문의</a> · <a href="../../privacy/">개인정보처리방침</a> · <a href="../../terms/">이용약관</a> · <a href="../../en/" lang="en">English</a></nav>
   ${creditList(photos)}
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "caf3a7a3608e4a4e802395a9ab54a818"}'></script><!-- End Cloudflare Web Analytics -->
@@ -755,6 +755,22 @@ fill('films', `<p class="pagelinks"><span class="mono">필름별 가이드</span
   const md = d => d.replace(/^\d+-0?(\d+)-0?(\d+)$/, '$1월 $2일');
   fill('new', `<div class="fresh-list">${NEW.map(n => `<a href="notes/${n.slug}/"><img src="photos/mine/${n.pics[0][0]}" alt="" loading="lazy"><div class="tx"><span class="d">NEW · ${md(n.date)}</span><b>${esc(n.t)}</b><span class="s">${esc(n.s)}</span></div></a>`).join('')}</div>`); }
 fs.writeFileSync(indexPath, index);
+
+// 7-0) 게임 목록 (play/). 게임 페이지 자체는 play/<slug>/index.html 정적 파일
+{ const GAMES = [
+    {slug:'film-roll', img:'mine/30.jpg', t:'오늘의 롤: 필름 주사위 대결', d:'필름·카메라 카드를 4곳의 촬영 장소에 내고 노출 주사위로 10턴을 겨룹니다. 하루 한 번 모두 같은 판, 결과 공유.', index:true},
+    {slug:'dice-knights', img:'mine/42.jpg', t:'주사위 기사단: 4개의 전장', d:'기사와 동물 카드로 겨루는 쉬어가기 주사위 게임.', index:false},
+  ];
+  const url = `${BASE}play/`; urls.push(url);
+  GAMES.filter(g => g.index).forEach(g => urls.push(`${BASE}play/${g.slug}/`));
+  write('play', head({title:'게임 — 36 EXP.', desc:'필름 사진을 주제로 한 무료 웹게임과 퀴즈 모음. 노출 주사위로 겨루는 오늘의 롤 등.', url, img:'mine/30.jpg',
+    ld:{'@context':'https://schema.org','@graph':[{'@type':'CollectionPage',name:'게임',url,inLanguage:'ko'},crumbLd([['36 EXP.',BASE],['게임',url]])]}}).replaceAll('../../', '../') + `
+<p class="crumb"><a href="../">36 EXP.</a> / 게임</p>
+<h1>게임</h1>
+<p class="lede">필름 사진을 주제로 한 웹게임과 퀴즈입니다. 설치 없이 휴대폰에서 바로 할 수 있습니다.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">${GAMES.map(g => `<a href="${g.slug}/" style="display:grid;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);padding:12px;background:var(--panel)"><img src="../photos/${g.img}" alt="" loading="lazy" style="width:100%;aspect-ratio:3/2;object-fit:cover"><b style="font-family:var(--f-display);font-weight:500;font-size:17px">${esc(g.t)}</b><span style="font-size:13px;color:var(--ink-2)">${esc(g.d)}</span></a>`).join('')}</div>
+` + foot([]).replaceAll('../../', '../'));
+}
 
 // 7-1) 영어판 (/en/, tools/en.mjs)
 buildEn({ROOT, BASE, esc, urls});
