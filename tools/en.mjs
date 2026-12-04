@@ -7,6 +7,62 @@ const OWNER = 'Jaehyun Kim (hoochi)', MAIL = 'hoochi1213@gmail.com', POLICY_DATE
 
 // Idea articles. ko = slug of the Korean original under notes/, if any.
 export const EN_NOTES = [
+  {slug:'one-sheet-zine', ko:'one-sheet-zine', date:'2026-12-04', t:'Turn One Roll of Film Into a Mini Zine: One Sheet, One Cut', s:'Six scans, a single sheet of paper and ten minutes: a pocket photo book from your latest roll.',
+    d:'How to make an 8-page mini zine from your film photos with one sheet of paper: choosing and sequencing six frames, the page layout template, print size and resolution, folding and cutting steps, and how to scale up to a stapled zine.',
+    pics:[['20.jpg','A train pulling into a platform'],['14.jpg','A street with a vintage clothing shop'],['63.jpg','A narrow alley in sunlight'],['33.jpg','Mailboxes on a wall'],['18.jpg','A rusted wall next to a tiled wall'],['50.jpg','A road lined with trees']],
+    body:`<p>Most rolls of film end their life as a folder of scans on a phone. They get a quick look, maybe a post or two, and then sink under thousands of other pictures. If you want a roll to become something you can hold, hand to a friend or leave on a shelf, the fastest route is a <b>zine</b>: a small, self-made booklet. You don't need a print shop or a binding machine. One sheet of paper, folded into eight panels and cut once down the middle, becomes an 8-page pocket book. Take away the front and back covers and you have six pages for photos.</p>
+<p>This one-sheet fold has been a staple of zine makers for decades because it is so forgiving. You print on one side only, so any home printer, library printer or copy shop can do it, and folding a copy takes a couple of minutes. The photos on this page were shot on film by the site's author and are used here as an example of how six frames from a single walk could be sequenced into a zine.</p>
+<h2>Step 1: Decide what the zine is about</h2>
+<p>Six pages go by fast. Don't try to squeeze a whole roll in. Start with a theme you can say in one sentence: "Getting off the train and walking around town", "Everything yellow on my street", "The view from the bus on rainy days". If you shot the roll with a rule in mind, like one of our <a href="/en/notes/roll-missions/">12 missions for one roll</a>, the mission name is already your title.</p>
+<p>Go through your scans and pull ten or twelve candidates, then cut them down to six. When two frames say the same thing, keep the stronger one. It also helps to keep a zine either all black-and-white or all color; mixing the two tends to make six pages feel like two separate projects.</p>
+{{1}}
+<h2>Step 2: Sequence it as beginning, middle and end</h2>
+<p>A zine is read by turning pages, so the order is the story. The simplest structure is three parts:</p>
+<ul>
+<li><b>Beginning (pages 2–3):</b> a wide shot that says where we are. An arrival works well, like the train platform above.</li>
+<li><b>Middle (pages 4–5):</b> closer details, the things you noticed while walking: alleys, signs, textures on a wall.</li>
+<li><b>End (pages 6–7):</b> step back out again, or show the day winding down: a long road, late light.</li>
+</ul>
+<p>Pages 2 and 3, 4 and 5, and 6 and 7 face each other when the zine is open, so think of them as pairs. Two frames with similar colors or lines make a calm spread. Two that clash on purpose make a spread people stop on.</p>
+{{2}}
+{{3}}
+<h2>Step 3: The page layout</h2>
+<p>Lay the sheet in landscape orientation and divide it into a grid of four columns and two rows. Each of the eight boxes is one page. The top row has to be placed <b>upside down</b> (rotated 180°) so that it reads the right way up after folding. A common layout looks like this:</p>
+<table style="text-align:center;margin:12px 0"><tbody>
+<tr><td>Page 7 (upside down)</td><td>Page 6 (upside down)</td><td>Page 5 (upside down)</td><td>Page 4 (upside down)</td></tr>
+<tr><td>Page 8 (back cover)</td><td>Page 1 (front cover)</td><td>Page 2</td><td>Page 3</td></tr>
+</tbody></table>
+<p>Before you place any photos, fold a blank sheet using the steps below, write a page number on each panel in pencil, then unfold it. Depending on which way you fold, the layout can come out mirrored, and this two-minute dummy gives you the exact template for your own folding habit. It is the single best way to avoid wasting prints.</p>
+<h2>Step 4: Print size and resolution</h2>
+<p>On US Letter paper, each page works out to 2.75 × 4.25 inches; on A4 it is about 74 × 105 mm. To print sharply at 300 dpi, a page needs roughly 825 × 1,275 pixels (Letter) or 874 × 1,240 pixels (A4). Standard lab scans are comfortably larger than that, so there is no need to pay for high-resolution scans just for a zine.</p>
+<ul>
+<li>Most 35 mm frames are horizontal with a 3:2 ratio, while each zine page is a tall, narrow box. You can place a horizontal frame across the width of a page and leave white space above and below, or run one photo across a two-page spread. If you do, keep anything important away from the fold in the middle.</li>
+<li>Keep photos about 1/8 inch (3–5 mm) inside each box. A fold that is slightly off will otherwise trim the edge of the picture.</li>
+<li>Most home printers can't print to the very edge of the sheet. Expect an outer margin and plan your layout around it.</li>
+</ul>
+<p>You don't need design software. Any slide or word-processing app can do it: make a landscape page, draw a 4 × 2 table, drop a photo into each cell and rotate the top four by 180°.</p>
+<h2>Step 5: Fold and cut</h2>
+<ol>
+<li>With the printed side up and the sheet in landscape, fold it in half along the long edge and unfold. Then fold it in half the short way, and in half again, and unfold. You now have creases for eight panels.</li>
+<li>Fold the sheet in half the short way (so the vertical center crease is folded). Starting from the folded edge, cut along the horizontal center crease for one panel's length only. When you open the sheet, there is a slit across the middle two panels.</li>
+<li>Open it and fold it in half the long way, with the photos on the outside. Hold both ends and push them toward the center. The slit opens into a diamond and then a cross shape.</li>
+<li>Collapse the four wings into a book with the front cover on the outside. Run a fingernail or a ruler along the folds so the zine stays closed.</li>
+</ol>
+{{4}}
+<h2>Going bigger: a stapled zine</h2>
+<p>For more photos, make a half-letter or A5 zine instead: sheets folded in half and stapled through the fold. Each sheet carries four pages, two on each side, so the total page count has to be a multiple of four (8, 12, 16 and so on).</p>
+<p>The page order follows one rule: <b>the two page numbers printed side by side on a sheet always add up to the total page count plus one.</b> For a 12-page zine, the outer sheet has pages 12 and 1 on the front and 2 and 11 on the back; the next sheet has 10 and 3, then 4 and 9; the innermost sheet has 8 and 5, then 6 and 7. Here too, a numbered blank dummy is the most reliable check. If you print double-sided, test one sheet first to see which way your printer flips the paper.</p>
+<h2>Things to watch for</h2>
+<ul>
+<li><b>Prints come out darker than your screen.</b> Shadows clog up easily, especially on black-and-white laser copiers. Print one test page and brighten the photos a little if needed.</li>
+<li><b>Thick paper fights the eight-panel fold.</b> Every crease gets folded more than once. Make your first copy on ordinary printer paper, then try heavier stock.</li>
+<li><b>People in your photos.</b> Only include recognizable faces if those people are happy to be in it. Once you hand out a printed zine, it is out of your hands.</li>
+<li><b>Use the back cover as a record.</b> Note the dates, camera, film stock and your name. In a few years, that small line of text is what you will be glad you wrote.</li>
+</ul>
+{{5}}
+<h2>What to do with it</h2>
+<p>Print a handful and give them to the friends you walked with, or tuck one into an envelope instead of a postcard. Make one for the same neighborhood each season and you have a four-part series. Make one for every roll and you can flip through a year of shooting without opening a single scan folder. And next time you load a camera, try asking "What zine will this roll become?" It quietly changes what you point the camera at.</p>
+{{6}}`},
   {slug:'roll-missions', ko:'roll-missions', date:'2026-12-03', t:'12 Missions for One Roll of Film', s:'Stuck on what to shoot with 36 frames? Pick one rule and walk out the door.',
     d:'Twelve playful shooting missions to finish a roll of film: one color only, match the frame number, coin-flip walks, swapping a roll with a friend for double exposures, and more.',
     pics:[['30.jpg','A bookshop with a yellow facade'],['32.jpg','A door in a yellow-tiled building'],['42.jpg','Looking up into tree leaves'],['22.jpg','A cat on a rooftop'],['21.jpg','A decorated wooden gate'],['43.jpg','Shadows on a cake shop wall'],['58.jpg','A window with lace curtains']],

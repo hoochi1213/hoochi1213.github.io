@@ -579,6 +579,7 @@ listPage('guide', '필름 사진 가이드', '첫 롤 완주부터 필름 넣기
 
 // 6-1n) 사진 노트 (운영자가 직접 찍은 사진으로 쓴 글, tools/notes-data.mjs)
 const NOTE_REL = {
+  'one-sheet-zine': [R.guide('scan-film'), R.guide('first-roll'), R.film('portra-400'), R.film('gold-200')],
   'roll-missions': [R.guide('first-roll'), R.guide('sunny-16'), R.film('gold-200'), R.film('kodak-ultramax-400')],
   'bw-alleys': [R.guide('sunny-16'), R.guide('home-bw-develop'), R.film('kodak-tri-x-400'), R.film('ilford-hp5-plus')],
   'signs-and-letters': [R.film('gold-200'), R.film('portra-400'), R.cam('rf'), R.cam('ps')],
