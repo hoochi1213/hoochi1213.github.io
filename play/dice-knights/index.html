@@ -136,7 +136,16 @@ h1{font-size:22px;text-shadow:0 3px 0 #a0640a,0 0 18px #ffcf4040}
 .bar2{gap:8px}
 #endBtn{min-height:54px;font-size:17px;border-radius:14px}
 .px{border-radius:16px;background:linear-gradient(#30264f,#271e44);box-shadow:0 8px 24px #0005,inset 0 0 0 1px #5a4a90}
-@media(min-width:700px){#app{padding-top:14px}h1{font-size:26px}.slots{min-height:122px}.mc{height:56px}}
+/* 캐릭터 크기·볼륨 (2026-12-04) */
+.mc{height:64px;background:linear-gradient(#fff,#e6ddf3)}
+.mc::after{content:"";position:absolute;left:50%;top:38px;width:62%;height:6px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#1b102440,transparent 70%)}
+.mc img{position:relative;z-index:1;width:min(40px,92%);margin-top:-14px;filter:drop-shadow(1.5px 0 0 #1b1024) drop-shadow(-1.5px 0 0 #1b1024) drop-shadow(0 1.5px 0 #1b1024) drop-shadow(0 -1.5px 0 #1b1024) drop-shadow(0 3px 2px #0005)}
+.mc .pw{z-index:2;font-size:13px}
+.card{min-height:170px}
+.card img{width:68px;margin:12px auto 0;filter:drop-shadow(2px 0 0 #1b1024) drop-shadow(-2px 0 0 #1b1024) drop-shadow(0 2px 0 #1b1024) drop-shadow(0 -2px 0 #1b1024) drop-shadow(0 5px 3px #0005)}
+.card::before{content:"";position:absolute;left:50%;top:78px;width:58px;height:9px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#5a3a1640,transparent 70%)}
+.card .cn{position:relative}
+@media(min-width:700px){#app{padding-top:14px}h1{font-size:26px}.slots{min-height:136px}.mc{height:70px}.mc::after{top:44px}.mc img{width:46px}}
 @media(max-width:380px){.card{flex-basis:96px}}
 </style>
 </head>
