@@ -23,6 +23,12 @@ const expTable = iso => { const add = Math.log2(iso / 100);
 const camDeep = k => [...(CAM_DEEP[k] || []), ...(CAM_DEEP2[k] || [])].map(([h, t]) => `<h2>${h}</h2><p>${t}</p>`).join('\n');
 import {NOTES} from './notes-data.mjs';
 import {buildEn} from './en.mjs';
+import {KR_PRICES, KR_SRC} from './prices-kr.mjs';
+const KR_BY = Object.fromEntries(KR_PRICES.filter(k => k.slug).map(k => [k.slug, k]));
+const krLast = k => k.hist[k.hist.length - 1];
+const krDate = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
+const krWon = v => v.toLocaleString('ko-KR') + '원';
+const krUrl = k => `https://prod.danawa.com/info/?pcode=${k.pcode}`;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://hoochi1213.github.io/';
@@ -304,7 +310,7 @@ FILM_PAGES.forEach((f0, i) => {
   <div><div class="gallery"><figure><img src="../../photos/${f.img}" alt="${esc(f.cap || f.n + '로 찍은 사진')}" loading="lazy"><figcaption>${esc(f.cap || f.n + '로 찍은 사진')}</figcaption></figure></div></div>
   <div>
     <h2>한눈에 보기</h2>
-    <dl class="facts"><dt>감도</dt><dd>ISO ${f.iso}</dd><dt>종류</dt><dd>${f.kind || KIND[f.p]} · ${esc(pr[0])} 현상</dd>${f.formats ? `<dt>판형</dt><dd>${esc(f.formats)}</dd>` : ''}<dt>이럴 때</dt><dd>${esc(f.when)}</dd><dt>가격</dt><dd>${f.usd ? `${esc(f.usd[0])} <span class="meta">(35mm 36컷, <a href="${f.usd[2]}" rel="nofollow noopener">${esc(f.usd[1])}</a> 판매가, ${UPDATED_KO} 확인)</span>` : f.price ? `${esc(f.price)} <span class="meta">(35mm 36컷, ${UPDATED_KO} 국내 대략)</span>` : '<span class="meta">확인된 판매가 없음 — 판매처에서 확인하세요</span>'}</dd></dl>
+    <dl class="facts"><dt>감도</dt><dd>ISO ${f.iso}</dd><dt>종류</dt><dd>${f.kind || KIND[f.p]} · ${esc(pr[0])} 현상</dd>${f.formats ? `<dt>판형</dt><dd>${esc(f.formats)}</dd>` : ''}<dt>이럴 때</dt><dd>${esc(f.when)}</dd>${KR_BY[f.slug] ? `<dt>국내 최저가</dt><dd>${krWon(krLast(KR_BY[f.slug])[1])} <span class="meta">(35mm 36컷 1롤, 배송비 제외, <a href="${krUrl(KR_BY[f.slug])}" rel="nofollow noopener">다나와</a> ${krDate(krLast(KR_BY[f.slug])[0])} 확인 · <a href="../../prices/">가격 비교</a>)</span></dd>` : ''}<dt>가격</dt><dd>${f.usd ? `${esc(f.usd[0])} <span class="meta">(35mm 36컷, <a href="${f.usd[2]}" rel="nofollow noopener">${esc(f.usd[1])}</a> 판매가, ${UPDATED_KO} 확인)</span>` : f.price ? `${esc(f.price)} <span class="meta">(35mm 36컷, ${UPDATED_KO} 국내 대략)</span>` : '<span class="meta">확인된 판매가 없음 — 판매처에서 확인하세요</span>'}</dd></dl>
     <h2>특징</h2><ul>${f.char.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <h2>찍을 때 팁</h2><p>${esc(f.tip)}</p>
   </div>
@@ -614,19 +620,27 @@ listPage('notes', '사진 노트', '운영자가 필름 카메라로 직접 찍�
 { const url = `${BASE}prices/`; urls.push(url);
   const priced = FILM_PAGES.map(filmFull).filter(f => f.usd).sort((a, b) => parseFloat(a.usd[0].slice(1)) - parseFloat(b.usd[0].slice(1)));
   const noPrice = FILM_PAGES.map(filmFull).filter(f => !f.usd);
-  write('prices', head({title: `필름 가격·단종 현황 (${UPDATED_KO}) — 36 EXP.`, desc: `필름 ${priced.length}종의 35mm 판매가 비교와 후지필름 단종·생산 현황. ${UPDATED_KO} 기준, 출처 포함.`, url, img: 'film.jpg',
+  write('prices', head({title: `필름 가격 비교: 국내 최저가·단종 현황 (${krDate(krLast(KR_PRICES[0])[0])}) — 36 EXP.`, desc: `35mm 필름 ${KR_PRICES.length}종의 국내 1롤 최저가와 1컷당 가격, 해외 판매가, 후지필름 단종·생산 현황. ${krDate(krLast(KR_PRICES[0])[0])} 다나와 기준, 매주 갱신.`, url, img: 'film.jpg',
     ld: {'@context':'https://schema.org','@graph':[{'@type':'Article',headline:`필름 가격·단종 현황 ${UPDATED_KO}`,dateModified:UPDATED,inLanguage:'ko',mainEntityOfPage:url},crumbLd([['36 EXP.',BASE],['가격·단종 현황',url]])]}}).replaceAll('../../', '../') + `
 <p class="crumb"><a href="../">36 EXP.</a> / 가격·단종 현황</p>
 <h1>필름 가격·단종 현황</h1>
 <p class="lede">필름값은 자주 오르고, 어떤 필름은 조용히 사라집니다. 지금 살 수 있는 필름의 가격과 단종 소식을 한곳에 모았습니다. 매월 갱신합니다.</p>
-<p class="meta">${UPDATED_KO} 기준 · 국내 판매가는 공개 자료로 확인하기 어려워 해외 판매가(미국)를 출처와 함께 실었습니다.</p>
+<p class="meta">국내 최저가는 ${krDate(krLast(KR_PRICES[0])[0])} 다나와에서 확인한 값이고, 해외 판매가(미국)는 ${UPDATED_KO} 기준입니다.</p>
+<h2>국내 최저가 비교 (35mm 36컷 1롤)</h2>
+<p>다나와 가격비교에서 확인한 1롤 최저가입니다. 배송비는 빠져 있어서, 한 롤만 살 때는 보통 3,000원 안팎이 더 붙습니다. 가격은 하루에도 바뀌니 사기 전에 판매처에서 다시 확인하세요.</p>
+<div class="scroll"><table class="labtbl"><thead><tr><th>필름</th><th>종류</th><th>1롤 최저가</th><th>1컷당</th><th>변동</th><th>확인</th></tr></thead><tbody>
+${[...KR_PRICES].sort((a, b) => krLast(a)[1] - krLast(b)[1]).map(k => { const h = k.hist, last = krLast(k), prev = h.length > 1 ? h[h.length - 2] : null; const diff = prev ? last[1] - prev[1] : 0;
+  return `<tr><td>${k.slug ? `<a href="../film/${k.slug}/">${esc(k.n)}</a>` : esc(k.n)}</td><td>${esc(k.kind)} · ISO ${k.iso}</td><td class="n"><b>${krWon(last[1])}</b></td><td class="n">${Math.round(last[1] / 36).toLocaleString('ko-KR')}원</td><td class="n">${prev ? (diff > 0 ? `▲${krWon(diff)}` : diff < 0 ? `▼${krWon(-diff)}` : '같음') : '첫 기록'}</td><td><a href="${krUrl(k)}" rel="nofollow noopener">다나와</a>${k.cp ? ` · <a href="${k.cp}" rel="sponsored nofollow noopener">쿠팡</a>` : ''}</td></tr>`; }).join('')}
+</tbody></table></div>
+${KR_PRICES.some(k => k.cp) ? '<p class="meta">이 페이지의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>' : ''}
+<p class="meta">출처: <a href="${KR_SRC.url}" rel="nofollow noopener">${KR_SRC.name}</a> 상품별 최저가, ${krDate(krLast(KR_PRICES[0])[0])} 확인. 매주 다시 확인해 변동을 기록합니다.</p>
+<h2>해외 판매가 (미국)</h2>
 <p class="meta">판매처 가격 다시 확인: ${PRICE_CHECK.ko}. 같은 판매처에서 가격이 그대로인 필름: ${PRICE_CHECK.same.map(esc).join(' · ')}. ${esc(PRICE_CHECK.note)}</p>
 <div class="stats">
   <div><b>${priced[0].usd[0]}</b><span>가장 저렴: ${esc(priced[0].n)}</span></div>
   <div><b>${priced[priced.length - 1].usd[0]}</b><span>가장 비쌈: ${esc(priced[priced.length - 1].n)}</span></div>
   <div><b>${priced.length}종</b><span>가격 확인 (35mm 36컷)</span></div>
 </div>
-<h2>35mm 필름 가격 (싼 순)</h2>
 <div class="scroll"><table class="labtbl"><thead><tr><th>필름</th><th>종류</th><th>가격</th><th>판매처</th></tr></thead><tbody>
 ${priced.map(f => `<tr><td><a href="../film/${f.slug}/">${esc(f.n)}</a></td><td>${f.kind || KIND[f.p]} · ISO ${f.iso}</td><td class="n">${esc(f.usd[0])}</td><td><a href="${f.usd[2]}" rel="nofollow noopener">${esc(f.usd[1])}</a></td></tr>`).join('')}
 </tbody></table></div>
