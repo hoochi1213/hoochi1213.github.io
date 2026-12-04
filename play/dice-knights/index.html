@@ -107,7 +107,10 @@ body{background:
 .sitebar{max-width:640px;margin:0 auto;padding:10px 10px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sitebar .home{color:var(--ink);text-decoration:none;font-size:12px;background:#ffffff12;border-radius:999px;padding:5px 12px;box-shadow:inset 0 0 0 1px var(--line)}
 .sitebar .home:hover{background:#ffffff22}
-.sitebar .tag{font-size:11px;color:var(--mut);letter-spacing:.08em}
+.sitebar .tag{font-size:11px;color:var(--mut);letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.snd{min-height:28px;padding:2px 10px;font-size:11px;border-radius:999px;background:#ffffff12;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.snd:active{transform:none;box-shadow:inset 0 0 0 1px var(--line)}
+.snd[aria-pressed=false]{color:var(--mut)}
 #app{max-width:640px;gap:10px;padding:8px 10px 24px}
 h1{font-size:22px;text-shadow:0 3px 0 #a0640a,0 0 18px #ffcf4040}
 .chip{background:#140f26cc}
@@ -150,7 +153,7 @@ h1{font-size:22px;text-shadow:0 3px 0 #a0640a,0 0 18px #ffcf4040}
 </style>
 </head>
 <body>
-<header class="sitebar"><a class="home" href="../../">← 36 EXP.</a><span class="tag">쉬어가기 게임</span></header>
+<header class="sitebar"><a class="home" href="../../">← 36 EXP.</a><span class="tag">쉬어가기 게임 <button type="button" id="sndBtn" class="snd" aria-pressed="true" aria-label="소리 끄기">♪ 소리 켬</button></span></header>
 <div id="app">
   <header class="top">
     <h1>주사위 기사단: 4개의 전장</h1>
@@ -435,6 +438,47 @@ $('#speedBtn').onclick=()=>{SPEED=SPEED==1?.45:1;$('#speedBtn').textContent=SPEE
 $('#newBtn').onclick=()=>{if(G&&G.phase!='reveal')newGame();};
 buildSprites().then(newGame);
 }
+</script>
+<script>
+/* 8비트 효과음 (2026-12-04) — 파일 없이 Web Audio로 만듦. 게임 규칙 코드는 건드리지 않고 바깥에서 연결 */
+(()=>{
+let on=true;try{on=localStorage.getItem('dk-sound')!=='off'}catch(e){}
+let ac=null;const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac};
+function tone(f,d,{type='square',vol=.08,at=0,slide=0}={}){if(!on)return;const c=ctx();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,{vol=.05,at=0,hp=1200}={}){if(!on)return;const c=ctx();if(!c)return;const t=c.currentTime+at,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=vol;s.connect(f).connect(g).connect(c.destination);s.start(t)}
+const SFX={
+  select:()=>tone(880,.05,{vol:.05}),
+  place:()=>{tone(330,.06,{vol:.08});tone(660,.08,{at:.05,vol:.07})},
+  undo:()=>tone(440,.08,{slide:-200,vol:.06}),
+  end:()=>{tone(392,.07);tone(523,.07,{at:.07});tone(659,.1,{at:.14})},
+  rattle:()=>{noise(.04,{vol:.04,hp:2500});tone(180+Math.random()*120,.03,{type:'triangle',vol:.05})},
+  land:()=>{noise(.03,{vol:.05,hp:800});tone(140,.05,{type:'triangle',vol:.08})},
+  flash:()=>{tone(523,.08);tone(784,.12,{at:.08});tone(1047,.16,{at:.18,vol:.07})},
+  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.14,{at:i*.11,vol:.08})),
+  lose:()=>[392,349,311,262].forEach((f,i)=>tone(f,.2,{at:i*.16,type:'triangle',vol:.1})),
+  draw:()=>{tone(440,.12);tone(440,.12,{at:.16})}
+};
+let last={};const play=(k,gap=0)=>{const n=performance.now();if(gap&&last[k]&&n-last[k]<gap)return;last[k]=n;try{SFX[k]()}catch(e){}};
+/* 게임 코드가 블록 안에 있어 함수를 바꿔 끼울 수 없으므로, 화면 변화를 보고 소리를 냄 */
+const mo=new MutationObserver(ms=>{for(const m of ms){
+  if(m.type==='attributes'){const el=m.target;
+    if(el.id==='fx'&&el.classList.contains('on'))play('flash',300);
+    else if(el.classList&&el.classList.contains('cube')&&m.oldValue&&m.oldValue.includes('spin')&&!el.classList.contains('spin'))play('land',60);
+    else if(el.id==='modal'&&!el.hidden){const h=document.querySelector('#mBody h2');const x=h?h.textContent:'';play(x.includes('승리')?'win':(x.includes('패배')||x.includes('후퇴'))?'lose':'draw',500)}
+    continue}
+  for(const n of m.addedNodes){if(n.nodeType!==1)continue;
+    if(n.classList.contains('cube'))play('rattle',70);}
+}});
+mo.observe(document.getElementById('app')||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden'],attributeOldValue:true});
+['fx','modal'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class','hidden']})});
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('#endBtn'))play('end');else if(t.closest('[data-un]'))play('undo');else if(t.closest('.slots.can'))play('place');else if(t.closest('[data-h]'))play('select')},true);
+const btn=document.getElementById('sndBtn');const paint=()=>{btn.setAttribute('aria-pressed',on);btn.textContent=on?'♪ 소리 켬':'♪ 소리 끔';btn.setAttribute('aria-label',on?'소리 끄기':'소리 켜기')};
+btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('dk-sound',on?'on':'off')}catch(e){}paint();if(on)play('select')});paint();
+window.__dkSfx=play;
+})();
 </script>
 </body>
 </html>
