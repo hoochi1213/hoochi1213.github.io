@@ -86,6 +86,17 @@ a{color:inherit}
 .hero .intro{margin:0;color:var(--ink-2);font-size:14.5px;max-width:42ch}
 .hero .intro strong{color:var(--ink);font-weight:500}
 .hero .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;color:var(--ink-2)}
+.fresh{margin:4px 0 30px}
+.fresh .sheet-label a{color:var(--ink-2);text-decoration:none}
+.fresh-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fresh-list a{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--rule);background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .15s}
+.fresh-list a:hover{border-color:var(--ink)}
+.fresh-list img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.fresh-list .tx{padding:10px 12px 12px;display:grid;gap:4px;align-content:start}
+.fresh-list .d{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;color:var(--accent)}
+.fresh-list b{font-family:var(--f-display);font-weight:500;font-size:16px;line-height:1.35}
+.fresh-list span.s{font-size:12.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:640px){.fresh-list{grid-template-columns:minmax(0,1fr);gap:10px}.fresh-list a{grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto}.fresh-list img{height:100%;aspect-ratio:auto;min-height:84px}.fresh-list .tx{padding:8px 10px}.fresh-list b{font-size:15px}}
 @media (max-width:760px){.hero{grid-template-columns:1fr;gap:20px;padding-block:36px 20px}}
 
 /* ── contact sheet (목차) ── */
@@ -423,6 +434,11 @@ footer p{margin:0;max-width:60ch}
       <div class="meta mono"><span>135 FORMAT</span><span>ISO 400</span><span>9 FRAMES</span><span>2026 ED.</span></div>
     </div>
   </div>
+
+  <section class="fresh" aria-labelledby="fresh-h">
+    <div class="sheet-label mono"><span id="fresh-h">▸ 새로 올라온 글</span><a href="notes/">전체 보기 →</a></div>
+    <!-- pages:new --><div class="fresh-list"><a href="notes/one-sheet-zine/"><img src="photos/mine/20.jpg" alt="" loading="lazy"><div class="tx"><span class="d">NEW · 12월 4일</span><b>필름 한 롤로 미니 진 만들기: A4 한 장, 가위질 한 번</b><span class="s">스캔 파일 여섯 장과 종이 한 장으로 손바닥만 한 사진집을 만드는 법</span></div></a><a href="notes/roll-missions/"><img src="photos/mine/30.jpg" alt="" loading="lazy"><div class="tx"><span class="d">NEW · 12월 3일</span><b>필름 한 롤로 해 보는 촬영 미션 12가지</b><span class="s">36장을 어디에 쓸지 막막할 때, 규칙 하나 정하고 나가 보는 놀이</span></div></a><a href="notes/bw-alleys/"><img src="photos/mine/01.jpg" alt="" loading="lazy"><div class="tx"><span class="d">NEW · 12월 1일</span><b>흑백 필름으로 걸은 오래된 골목</b><span class="s">간판, 전깃줄, 낡은 벽을 흑백으로 찍을 때 노출과 구도</span></div></a></div><!-- /pages:new -->
+  </section>
 
   <div class="sheet-label mono"><span>▸ 한 롤의 하루 — 옆으로 넘겨보세요</span><span>SCANNED FROM FILM</span></div>
   <div class="roll" tabindex="0" aria-label="필름으로 찍은 하루의 사진들">

@@ -751,6 +751,9 @@ const fill = (key, html) => { const re = new RegExp(`(<!-- pages:${key} -->)[\\s
 fill('guides', `<p class="pagelinks"><span class="mono">가이드</span> ${GUIDES.map(g => `<a href="guide/${g.slug}/">${esc(g.t)}</a>`).join(' · ')}</p>`);
 fill('cams', `<p class="pagelinks"><span class="mono">카메라별 가이드</span> ${CAMS.map(c => `<a href="camera/${CAM_SLUG[c.img]}/">${esc(c.n)}</a>`).join(' · ')}</p><p class="pagelinks"><span class="mono">인기 기종</span> ${MODELS.map(md => `<a href="camera/${md.slug}/">${esc(md.n)}</a>`).join(' · ')}</p>`);
 fill('films', `<p class="pagelinks"><span class="mono">필름별 가이드</span> ${FILM_PAGES.map(f => `<a href="film/${f.slug}/">${esc(f.n)}</a>`).join(' · ')}</p><p class="pagelinks"><span class="mono">필름 비교</span> ${COMPARES.map(c => `<a href="compare/${c.slug}/">${esc(c.t)}</a>`).join(' · ')}</p>`);
+{ const NEW = [...NOTES].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const md = d => d.replace(/^\d+-0?(\d+)-0?(\d+)$/, '$1월 $2일');
+  fill('new', `<div class="fresh-list">${NEW.map(n => `<a href="notes/${n.slug}/"><img src="photos/mine/${n.pics[0][0]}" alt="" loading="lazy"><div class="tx"><span class="d">NEW · ${md(n.date)}</span><b>${esc(n.t)}</b><span class="s">${esc(n.s)}</span></div></a>`).join('')}</div>`); }
 fs.writeFileSync(indexPath, index);
 
 // 7-1) 영어판 (/en/, tools/en.mjs)
