@@ -1,0 +1,23 @@
+// 필름 상세 페이지 '어디서 살까'의 쿠팡 파트너스 링크 (slug → 링크)
+export const CP_FILM = {
+  'cinestill-400d': 'https://link.coupang.com/a/jcvPPmJ7lJ',
+  'cinestill-800t': 'https://link.coupang.com/a/jcvu5kEmSy',
+  'ektar-100': 'https://link.coupang.com/a/jcvtBSeBLE',
+  'fomapan-100': 'https://link.coupang.com/a/jcvPTc9UPc',
+  'fujifilm-provia-100f': 'https://link.coupang.com/a/jcvPXzEzIG',
+  'fujifilm-velvia-50': 'https://link.coupang.com/a/jcvP1kS0lM',
+  'gold-200': 'https://link.coupang.com/a/jcvsoKvYbI',
+  'harman-phoenix-200': 'https://link.coupang.com/a/jcvP5ghoXJ',
+  'ilford-delta-3200': 'https://link.coupang.com/a/jcvP9iBhPU',
+  'ilford-fp4-plus': 'https://link.coupang.com/a/jcvRBVLCO4',
+  'ilford-hp5-plus': 'https://link.coupang.com/a/jcvRF8kkai',
+  'ilford-xp2-super': 'https://link.coupang.com/a/jcvRJGjrYi',
+  'kentmere-pan-400': 'https://link.coupang.com/a/jcvvkeX8Gy',
+  'kodak-ektachrome-e100': 'https://link.coupang.com/a/jcvvci3igK',
+  'kodak-t-max-400': 'https://link.coupang.com/a/jcvRNzAuw8',
+  'kodak-tri-x-400': 'https://link.coupang.com/a/jcvtuuD91E',
+  'kodak-ultramax-400': 'https://link.coupang.com/a/jcvsgO19To',
+  'portra-160': 'https://link.coupang.com/a/jcvRRzFUdw',
+  'portra-400': 'https://link.coupang.com/a/jcvuGo4vDg',
+  'portra-800': 'https://link.coupang.com/a/jcvRVenyQ8',
+};

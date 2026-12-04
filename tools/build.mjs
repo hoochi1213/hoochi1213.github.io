@@ -24,6 +24,8 @@ const camDeep = k => [...(CAM_DEEP[k] || []), ...(CAM_DEEP2[k] || [])].map(([h, 
 import {NOTES} from './notes-data.mjs';
 import {buildEn} from './en.mjs';
 import {KR_PRICES, KR_SRC} from './prices-kr.mjs';
+import {QUIZ, QUIZ_START} from './quiz-data.mjs';
+import {CP_FILM} from './coupang.mjs';
 const KR_BY = Object.fromEntries(KR_PRICES.filter(k => k.slug).map(k => [k.slug, k]));
 const krLast = k => k.hist[k.hist.length - 1];
 const krDate = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
@@ -322,6 +324,7 @@ ${(FILM_DEEP[f.slug] || []).map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`
 ${expTable(f.iso)}
 <p class="meta">같은 노출을 유지하면서 조리개를 한 칸 열면 셔터는 한 칸 빠르게 바꿉니다. 실제 빛은 장소와 계절에 따라 다르니 참고값으로 쓰세요.</p>
 ${FILM_PICK[f.slug] ? `<h2>비슷한 필름과 고르는 법</h2><p>${FILM_PICK[f.slug]}</p>` : ''}
+${CP_FILM[f.slug] ? `<h2>어디서 살까</h2><p>아래 링크를 누르면 쿠팡 검색 결과로 바로 이동합니다. 판매처별 최저가는 <a href="../../prices/">가격·단종 현황</a>에서 비교하세요.</p><div class="links"><a class="chip" href="${CP_FILM[f.slug]}" rel="sponsored nofollow noopener" target="_blank">쿠팡에서 ${esc(f.n)} 보기</a></div><p class="meta">이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>` : ''}
 <h2>현상</h2><p>${pr[1]}</p>
 <h2>어울리는 카메라</h2><div class="links">${f.cams.map(k => `<a class="chip" href="../../camera/${CAM_SLUG[k]}/">${esc(camByKey[k].n)}</a>`).join('')}</div>
 <h2>비슷한 필름</h2><div class="links">${f.alt.map(s => `<a class="chip" href="../${s}/">${esc(filmBySlug[s].n)}</a>`).join('')}</div>${COMPARES.filter(c => c.a === f.slug || c.b === f.slug).map(c => `
@@ -627,12 +630,16 @@ listPage('notes', '사진 노트', '운영자가 필름 카메라로 직접 찍�
 <p class="lede">필름값은 자주 오르고, 어떤 필름은 조용히 사라집니다. 지금 살 수 있는 필름의 가격과 단종 소식을 한곳에 모았습니다. 매월 갱신합니다.</p>
 <p class="meta">국내 최저가는 ${krDate(krLast(KR_PRICES[0])[0])} 다나와에서 확인한 값이고, 해외 판매가(미국)는 ${UPDATED_KO} 기준입니다.</p>
 <h2>국내 최저가 비교 (35mm 36컷 1롤)</h2>
+${(() => { const by = kind => [...KR_PRICES].filter(k => k.kind === kind).sort((x, y) => krLast(x)[1] - krLast(y)[1])[0];
+  const pick = k => k ? `${k.slug ? `<a href="../film/${k.slug}/">${esc(k.n)}</a>` : esc(k.n)} ${krWon(krLast(k)[1])}(1컷 ${Math.round(krLast(k)[1] / 36).toLocaleString('ko-KR')}원)` : '';
+  const down = KR_PRICES.filter(k => k.hist.length > 1 && krLast(k)[1] < k.hist[k.hist.length - 2][1]).map(k => `${esc(k.n)} ▼${krWon(k.hist[k.hist.length - 2][1] - krLast(k)[1])}`);
+  return `<div class="stats" style="display:block;border:1px solid var(--rule);background:var(--panel);padding:12px 14px;margin:0 0 12px"><p style="margin:0 0 4px"><b>${krDate(krLast(KR_PRICES[0])[0])} 기준 가장 싼 필름</b></p><p style="margin:0">컬러: ${pick(by('컬러'))}</p><p style="margin:0">흑백: ${pick(by('흑백'))}</p>${down.length ? `<p style="margin:4px 0 0">지난 확인보다 내린 필름: ${down.join(' · ')}</p>` : ''}</div>`; })()}
 <p>다나와 가격비교에서 확인한 1롤 최저가입니다. 배송비는 빠져 있어서, 한 롤만 살 때는 보통 3,000원 안팎이 더 붙습니다. 가격은 하루에도 바뀌니 사기 전에 판매처에서 다시 확인하세요.</p>
-<div class="scroll"><table class="labtbl"><thead><tr><th>필름</th><th>종류</th><th>1롤 최저가</th><th>1컷당</th><th>변동</th><th>확인</th></tr></thead><tbody>
+${KR_PRICES.some(k => k.cp) ? '<p class="meta" style="border-left:3px solid currentColor;padding-left:.6em"><b>안내</b> 이 페이지의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 쿠팡 링크는 해당 필름의 쿠팡 검색 결과로 연결되며, 쿠팡 가격은 위 다나와 최저가와 다를 수 있습니다.</p>' : ''}
+<div class="scroll"><table class="labtbl"><thead><tr><th>필름</th><th>종류</th><th>1롤 최저가</th><th>1컷당</th><th>변동</th><th>${KR_PRICES.some(k => k.cp) ? '확인·구매' : '확인'}</th></tr></thead><tbody>
 ${[...KR_PRICES].sort((a, b) => krLast(a)[1] - krLast(b)[1]).map(k => { const h = k.hist, last = krLast(k), prev = h.length > 1 ? h[h.length - 2] : null; const diff = prev ? last[1] - prev[1] : 0;
-  return `<tr><td>${k.slug ? `<a href="../film/${k.slug}/">${esc(k.n)}</a>` : esc(k.n)}</td><td>${esc(k.kind)} · ISO ${k.iso}</td><td class="n"><b>${krWon(last[1])}</b></td><td class="n">${Math.round(last[1] / 36).toLocaleString('ko-KR')}원</td><td class="n">${prev ? (diff > 0 ? `▲${krWon(diff)}` : diff < 0 ? `▼${krWon(-diff)}` : '같음') : '첫 기록'}</td><td><a href="${krUrl(k)}" rel="nofollow noopener">다나와</a>${k.cp ? ` · <a href="${k.cp}" rel="sponsored nofollow noopener">쿠팡</a>` : ''}</td></tr>`; }).join('')}
+  return `<tr><td>${k.slug ? `<a href="../film/${k.slug}/">${esc(k.n)}</a>` : esc(k.n)}</td><td>${esc(k.kind)} · ISO ${k.iso}</td><td class="n"><b>${krWon(last[1])}</b></td><td class="n">${Math.round(last[1] / 36).toLocaleString('ko-KR')}원</td><td class="n">${prev ? (diff > 0 ? `▲${krWon(diff)}` : diff < 0 ? `▼${krWon(-diff)}` : '같음') : '첫 기록'}</td><td><a href="${krUrl(k)}" rel="nofollow noopener">다나와</a>${k.cp ? ` · <a href="${k.cp}" rel="sponsored nofollow noopener" target="_blank">쿠팡</a>` : ''}</td></tr>`; }).join('')}
 </tbody></table></div>
-${KR_PRICES.some(k => k.cp) ? '<p class="meta">이 페이지의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>' : ''}
 <p class="meta">출처: <a href="${KR_SRC.url}" rel="nofollow noopener">${KR_SRC.name}</a> 상품별 최저가, ${krDate(krLast(KR_PRICES[0])[0])} 확인. 매주 다시 확인해 변동을 기록합니다.</p>
 <h2>해외 판매가 (미국)</h2>
 <p class="meta">판매처 가격 다시 확인: ${PRICE_CHECK.ko}. 같은 판매처에서 가격이 그대로인 필름: ${PRICE_CHECK.same.map(esc).join(' · ')}. ${esc(PRICE_CHECK.note)}</p>
@@ -770,9 +777,91 @@ fill('films', `<p class="pagelinks"><span class="mono">필름별 가이드</span
   fill('new', `<div class="fresh-list">${NEW.map(n => `<a href="notes/${n.slug}/"><img src="photos/mine/${n.pics[0][0]}" alt="" loading="lazy"><div class="tx"><span class="d">NEW · ${md(n.date)}</span><b>${esc(n.t)}</b><span class="s">${esc(n.s)}</span></div></a>`).join('')}</div>`); }
 fs.writeFileSync(indexPath, index);
 
+// 6-9) 오늘의 필름 퀴즈 (play/daily-quiz/, 하루 한 문제)
+{ const url = `${BASE}play/daily-quiz/`;
+  const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const dayN = d => Math.round((Date.parse(d) - Date.parse(QUIZ_START)) / 864e5);
+  const qOf = n => QUIZ[((n % QUIZ.length) + QUIZ.length) % QUIZ.length];
+  const past = [];
+  for (let n = dayN(kst) - 1; n >= 0 && past.length < 30; n--) {
+    const d = new Date(Date.parse(QUIZ_START) + n * 864e5).toISOString().slice(0, 10);
+    past.push([d, qOf(n)]);
+  }
+  const archive = past.length ? `<h2>지난 퀴즈</h2>
+<p>지난 문제와 정답입니다. 문제를 누르면 정답과 풀이가 열립니다.</p>
+${past.map(([d, q]) => `<details class="qz-past"><summary><span class="mono">${+d.slice(5, 7)}월 ${+d.slice(8)}일</span> ${esc(q.q)}</summary><p><b>정답: ${esc(q.o[q.a])}</b></p><p>${esc(q.e)}</p><p><a href="../../${q.l}">관련 글 보기 →</a></p></details>`).join('\n')}` : '';
+  write('play/daily-quiz', head({title:'오늘의 필름 퀴즈: 하루 한 문제 — 36 EXP.', desc:'필름, 카메라, 현상에 관한 상식 퀴즈를 하루 한 문제씩 냅니다. 맞히면 연속 기록이 쌓이고 결과를 공유할 수 있습니다.', url, img:'mine/20.jpg',
+    ld:{'@context':'https://schema.org','@graph':[{'@type':'WebPage',name:'오늘의 필름 퀴즈',url,inLanguage:'ko'},crumbLd([['36 EXP.',BASE],['게임',`${BASE}play/`],['오늘의 필름 퀴즈',url]])]}}) + `
+<style>
+.qz{border:1px solid var(--rule);background:var(--panel);padding:18px;margin:18px 0}
+.qz .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.04em}
+.qz h2{margin:10px 0 14px;font-size:21px;line-height:1.45}
+.qz-o{display:grid;gap:8px}
+.qz-o button{font:inherit;font-size:16px;text-align:left;padding:12px 14px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.qz-o button:hover:not(:disabled){border-color:var(--ink)}
+.qz-o button:disabled{cursor:default}
+.qz-o button.ok{border-color:#2f7d4f;background:#2f7d4f1a}
+.qz-o button.no{border-color:#b3412e;background:#b3412e14}
+.qz-r{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule)}
+.qz-r[hidden]{display:none}
+.qz-r .v{font-family:var(--f-display);font-size:20px;margin:0 0 6px}
+.qz-r .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qz-r .btns a,.qz-r .btns button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer}
+.qz-r .btns .ghost{background:transparent;color:var(--ink)}
+.qz-past{border-bottom:1px solid var(--rule);padding:8px 0}
+.qz-past summary{cursor:pointer}
+.qz-past .mono{font-family:var(--f-mono);font-size:12px;color:var(--accent);margin-right:6px}
+</style>
+<p class="crumb"><a href="../../">36 EXP.</a> / <a href="../">게임</a> / 오늘의 필름 퀴즈</p>
+<h1>오늘의 필름 퀴즈</h1>
+<p class="lede">필름과 카메라에 관한 문제를 하루에 하나씩 냅니다. 한국 시간 자정에 새 문제로 바뀝니다.</p>
+<div class="qz" id="qz">
+  <div class="top"><span id="qzDate"></span><span id="qzSt"></span></div>
+  <h2 id="qzQ">문제를 불러오는 중입니다.</h2>
+  <div class="qz-o" id="qzO"></div>
+  <div class="qz-r" id="qzR" hidden><p class="v" id="qzV"></p><p id="qzE"></p><p id="qzN" style="font-size:13px;color:var(--ink-2)"></p>
+    <div class="btns"><button id="qzShare">결과 공유</button><a id="qzL" class="ghost" href="#">관련 글 보기</a><a class="ghost" href="../film-roll/">오늘의 롤 하러 가기</a></div></div>
+</div>
+<noscript><p>이 퀴즈는 자바스크립트가 켜져 있어야 합니다.</p></noscript>
+${archive}
+<script>
+{
+const Q=${JSON.stringify(QUIZ.map(q => ({q:q.q, o:q.o, a:q.a, e:q.e, l:q.l})))};
+const START='${QUIZ_START}';
+const $=s=>document.querySelector(s);
+const TODAY=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+const n=Math.round((Date.parse(TODAY)-Date.parse(START))/864e5);const q=Q[((n%Q.length)+Q.length)%Q.length];
+const K='fq-day-'+TODAY;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch(e){return d;}};
+const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const yd=d=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);};
+const stNow=()=>{const t=get('fq-streak',{last:'',n:0});return t.last===TODAY||t.last===yd(TODAY)?t.n:0;};
+const until=()=>{const k=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));const s=86400-(k.getHours()*3600+k.getMinutes()*60+k.getSeconds());return Math.floor(s/3600)+'시간 '+Math.floor(s%3600/60)+'분';};
+$('#qzDate').textContent='No.'+(n+1)+' · '+(+TODAY.slice(5,7))+'월 '+(+TODAY.slice(8))+'일';
+$('#qzQ').textContent=q.q;
+$('#qzO').innerHTML=q.o.map((o,i)=>'<button data-i="'+i+'">'+['①','②','③','④'][i]+' '+o.replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;')+'</button>').join('');
+function show(rec){
+  document.querySelectorAll('#qzO button').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('ok');else if(i===rec.pick)b.classList.add('no');});
+  $('#qzV').textContent=rec.ok?'정답입니다!':'아쉽게도 틀렸습니다.';$('#qzE').textContent=q.e;$('#qzL').href='../../'+q.l;
+  $('#qzN').textContent='연속 '+stNow()+'일째 참여 중 · 다음 문제까지 '+until();$('#qzSt').textContent='🔥 연속 '+stNow()+'일';$('#qzR').hidden=false;}
+$('#qzSt').textContent=stNow()?'🔥 연속 '+stNow()+'일':'';
+const rec=get(K,null);if(rec)show(rec);
+$('#qzO').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||get(K,null))return;const pick=+b.dataset.i;const r={pick,ok:pick===q.a};set(K,r);
+  const t=get('fq-streak',{last:'',n:0,best:0});if(t.last!==TODAY){t.n=t.last===yd(TODAY)?t.n+1:1;t.best=Math.max(t.best||0,t.n);t.last=TODAY;set('fq-streak',t);}
+  show(r);});
+$('#qzShare').addEventListener('click',async()=>{const r=get(K,null);if(!r)return;
+  const t='36 EXP. 오늘의 필름 퀴즈 No.'+(n+1)+'\\n'+(r.ok?'✅ 맞혔습니다':'❌ 틀렸습니다')+(stNow()>1?' · 🔥 연속 '+stNow()+'일':'')+'\\nhttps://hoochi1213.github.io/play/daily-quiz/';
+  try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(t);$('#qzShare').textContent='복사했습니다';}catch(e){prompt('아래 글을 복사해 붙여 넣으세요',t);}});
+}
+</script>
+` + foot([]));
+}
+
 // 7-0) 게임 목록 (play/). 게임 페이지 자체는 play/<slug>/index.html 정적 파일
 { const GAMES = [
     {slug:'film-roll', img:'mine/30.jpg', t:'오늘의 롤: 필름 주사위 대결', d:'필름·카메라 카드를 4곳의 촬영 장소에 내고 노출 주사위로 10턴을 겨룹니다. 하루 한 번 모두 같은 판, 결과 공유.', index:true},
+    {slug:'daily-quiz', img:'mine/20.jpg', t:'오늘의 필름 퀴즈', d:'하루 한 문제, 필름과 카메라 상식 퀴즈. 맞히면 연속 기록이 쌓이고 결과를 공유할 수 있습니다.', index:true},
     {slug:'dice-knights', img:'mine/42.jpg', t:'주사위 기사단: 4개의 전장', d:'기사와 동물 카드로 겨루는 쉬어가기 주사위 게임.', index:false},
   ];
   const url = `${BASE}play/`; urls.push(url);

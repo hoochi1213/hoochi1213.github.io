@@ -95,6 +95,10 @@ h2{font-size:14px;margin:0 0 6px;font-weight:400;color:var(--gold)}
 #fx.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #modal{position:fixed;inset:0;background:#0b0718b3;display:grid;place-items:center;padding:16px;z-index:35}
 #modal[hidden]{display:none}
+#todayBar{margin:6px 0 2px;padding:8px 10px;border:2px solid var(--line);background:#2b2148;font-size:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#todayBar[hidden]{display:none}
+#todayBar b{color:var(--gold);font-weight:400}
+#todayBar button{font-size:11px;padding:4px 8px}
 #modal .box{width:min(420px,100%);padding:18px;text-align:center}
 #modal .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.cube.spin{animation:none}.mc.flipin{animation:none}}
@@ -160,8 +164,9 @@ h1{font-size:22px;text-shadow:0 3px 0 #a0640a,0 0 18px #ffcf4040}
 <div id="app">
   <header class="top">
     <h1>오늘의 롤 <small id="modeC" style="font-size:12px;color:var(--mut);text-shadow:none"></small></h1>
-    <div class="chips"><span class="chip" id="turnC"></span><span class="chip" id="enC"></span><span class="chip" id="stakeC"></span><span class="chip" id="fameC"></span></div>
+    <div class="chips"><span class="chip" id="turnC"></span><span class="chip" id="enC"></span><span class="chip" id="stakeC"></span><span class="chip" id="fameC"></span><span class="chip" id="stC"></span></div>
   </header>
+  <div id="todayBar" hidden></div>
   <div id="score"></div>
   <div id="board"></div>
   <div id="hint"></div>
@@ -290,6 +295,14 @@ let DAILY=true;
 const dayKey='fr-day-'+TODAY;
 const dayGet=()=>{try{return JSON.parse(localStorage.getItem(dayKey)||'null');}catch(e){return null;}};
 const daySet=v=>{try{localStorage.setItem(dayKey,JSON.stringify(v));}catch(e){}};
+const ydOf=d=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);};
+const stGet=()=>{try{return JSON.parse(localStorage.getItem('fr-streak')||'null')||{last:'',n:0,best:0};}catch(e){return{last:'',n:0,best:0};}};
+const stNow=()=>{const t=stGet();return t.last===TODAY||t.last===ydOf(TODAY)?t.n:0;};
+function stBump(){const t=stGet();if(t.last===TODAY)return t;t.n=t.last===ydOf(TODAY)?t.n+1:1;t.best=Math.max(t.best||0,t.n);t.last=TODAY;try{localStorage.setItem('fr-streak',JSON.stringify(t));}catch(e){}return t;}
+const untilNext=()=>{const k=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));const sec=86400-(k.getHours()*3600+k.getMinutes()*60+k.getSeconds());return `${Math.floor(sec/3600)}시간 ${Math.floor(sec%3600/60)}분`;};
+const resName=d=>d.r==='ret'?'후퇴':d.r==0?'승리':d.r==1?'패배':'무승부';
+function renderToday(){const d=dayGet(),b=$('#todayBar');if(!b)return;if(!d){b.hidden=true;return;}b.hidden=false;
+  b.innerHTML=`<span>오늘 판 완료: <b>${resName(d)} ${d.s[0]}:${d.s[1]}</b> · 연속 <b>${stNow()}</b>일 · 다음 판까지 ${untilNext()}</span><span><button data-share class="ghost">결과 공유</button> <button data-card class="ghost">이미지 저장</button></span>`;}
 const fameAdd=v=>{try{localStorage.setItem('fr-fame',fameGet()+v);}catch(e){}};
 function deck(R){return shuf(CARDS.map(c=>c.id),R);}
 function newGame(daily){
@@ -417,10 +430,10 @@ function finish(retreat){
   G.phase='over';const r=retreat?1:result();const pts=retreat?Math.max(1,G.turn==TURNS?G.stake/2:G.stake):G.stake;
   const v=r==0?pts:r==1?-pts:0;fameAdd(v);render();
   $('#mBody').innerHTML=`<h2 style="font-size:28px">${retreat?'후퇴':r==0?'승리!':r==1?'패배…':'무승부'}</h2><p>최종 점수 나 ${G.score[0]} : ${G.score[1]} 상대</p><p>명성 ${v>0?'+':''}${v} (누적 ${fameGet()})</p>`;
-  let first=false;if(DAILY&&!dayGet()){daySet({r:retreat?'ret':r,s:[...G.score],lanes:G.locs.map(L=>L.last?(L.last[0]>L.last[1]?0:L.last[1]>L.last[0]?1:2):2),locs:G.locs.map(L=>L.n)});first=true;}
+  let first=false;if(DAILY&&!dayGet()){daySet({r:retreat?'ret':r,s:[...G.score],lanes:G.locs.map(L=>L.last?(L.last[0]>L.last[1]?0:L.last[1]>L.last[0]?1:2):2),locs:G.locs.map(L=>L.n)});first=true;stBump();}
   const rec=DAILY?dayGet():null;
-  $('#mBody').insertAdjacentHTML('beforeend',DAILY?`<p style="color:var(--mut);font-size:12px">${first?'오늘의 첫 판 기록이 저장됐습니다.':'오늘 기록은 첫 판 결과로 남아 있습니다.'}</p>`:'');
-  $('#mBtns').innerHTML=(rec?'<button data-share>결과 공유</button>':'')+'<button data-again class="ghost">다시 하기</button>';$('#modal').hidden=false;log(`판 종료: 점수 ${G.score[0]}:${G.score[1]}, 명성 ${v>0?'+':''}${v}`);
+  $('#mBody').insertAdjacentHTML('beforeend',DAILY?`<p style="color:var(--mut);font-size:12px">${first?'오늘의 첫 판 기록이 저장됐습니다.':'오늘 기록은 첫 판 결과로 남아 있습니다.'}</p><p style="font-size:15px;margin:6px 0 0">🔥 연속 <b style="color:var(--gold)">${stNow()}</b>일째 · 다음 판까지 ${untilNext()}</p>`:'');renderToday();
+  $('#mBtns').innerHTML=(rec?'<button data-share>결과 공유</button><button data-card>이미지 저장</button>':'')+'<button data-again class="ghost">다시 하기</button>';$('#modal').hidden=false;log(`판 종료: 점수 ${G.score[0]}:${G.score[1]}, 명성 ${v>0?'+':''}${v}`);
 }
 
 /* ---------- player actions ---------- */
@@ -441,7 +454,7 @@ function mc(c,l,t){if(!c.rev&&t==1)return`<div class="mc hide">?</div>`;
 function renderScore(pop){$('#score').innerHTML=`<span class="s s0 ${pop?'pop':''}">${G.score[0]}</span><span class="mid">나 : 상대<br>매 턴 이긴 장소 +1</span><span class="s s1 ${pop?'pop':''}">${G.score[1]}</span>`;}
 function render(){
   if(!G)return;const sel=G.sel!=null?CD[G.hand[0][G.sel]]:null,left=G.energy-pendCost();
-  $('#turnC').innerHTML=`턴 <b>${G.turn}</b>/${TURNS}`;$('#enC').innerHTML=`에너지 <b>${G.phase=='play'?left:0}</b>/${G.energy}`;$('#stakeC').innerHTML=`판돈 <b>${G.stake}</b>`;$('#fameC').innerHTML=`명성 <b>${fameGet()}</b>`;
+  $('#turnC').innerHTML=`턴 <b>${G.turn}</b>/${TURNS}`;$('#enC').innerHTML=`에너지 <b>${G.phase=='play'?left:0}</b>/${G.energy}`;$('#stakeC').innerHTML=`판돈 <b>${G.stake}</b>`;$('#fameC').innerHTML=`명성 <b>${fameGet()}</b>`;$('#stC').innerHTML=`연속 <b>${stNow()}</b>일`;
   renderScore(false);
   $('#board').innerHTML=G.locs.map((L,l)=>{const lt=L.last;
     const can=sel&&G.phase=='play'&&sel.cost<=left&&canPlace(0,l);
@@ -459,13 +472,30 @@ function render(){
   $('#retBtn').disabled=G.phase!='play';
   $('#log').innerHTML=G.log.map(x=>`<li>${x}</li>`).join('');
 }
-function shareText(){const d=dayGet();if(!d)return'';const res=d.r==='ret'?'후퇴':d.r==0?'승리':d.r==1?'패배':'무승부';
-  return`36 EXP. 오늘의 롤 ${(+TODAY.slice(5,7))+'/'+(+TODAY.slice(8))}\n📷 ${res} ${d.s[0]}:${d.s[1]}\n${d.lanes.map(x=>x==0?'🟦':x==1?'🟥':'⬜').join('')}\nhttps://hoochi1213.github.io/play/film-roll/`;}
+function shareText(){const d=dayGet();if(!d)return'';const res=resName(d);
+  return`36 EXP. 오늘의 롤 ${(+TODAY.slice(5,7))+'/'+(+TODAY.slice(8))}\n📷 ${res} ${d.s[0]}:${d.s[1]}\n${d.lanes.map(x=>x==0?'🟦':x==1?'🟥':'⬜').join('')}${stNow()>1?'\n🔥 연속 '+stNow()+'일':''}\nhttps://hoochi1213.github.io/play/film-roll/`;}
 async function share(){const t=shareText();if(!t)return;
   try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   try{await navigator.clipboard.writeText(t);flash('결과를 복사했습니다');}catch(e){prompt('아래 글을 복사해 붙여 넣으세요',t);}}
+async function makeCard(){const d=dayGet();if(!d)return;try{await document.fonts.load('40px Galmuri');}catch(e){}
+  const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');const F=n=>n+'px Galmuri,"Apple SD Gothic Neo",sans-serif';
+  const g=x.createRadialGradient(540,0,40,540,240,950);g.addColorStop(0,'#3b2a6e');g.addColorStop(1,'#1d1534');x.fillStyle=g;x.fillRect(0,0,1080,1080);
+  x.fillStyle='#0e0a1c';x.fillRect(0,0,1080,70);x.fillRect(0,1010,1080,70);x.fillStyle='#3a2e60';for(let i=0;i<18;i++){x.fillRect(16+i*60,22,34,26);x.fillRect(16+i*60,1032,34,26);}
+  x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle='#b9add6';x.font=F(38);x.fillText(`36 EXP. 오늘의 롤 · ${+TODAY.slice(5,7)}월 ${+TODAY.slice(8)}일`,540,150);
+  const res=resName(d);x.fillStyle=d.r==0?'#ffcf40':d.r==1||d.r==='ret'?'#ff5a5a':'#b9add6';x.font=F(130);x.fillText(res,540,290);
+  x.fillStyle='#f6f1ff';x.font=F(64);x.fillText(`나 ${d.s[0]} : ${d.s[1]} 상대`,540,420);
+  const W=222,GAP=22,X0=(1080-(4*W+3*GAP))/2;
+  d.lanes.forEach((v,i)=>{const lx=X0+i*(W+GAP);x.fillStyle=v==0?'#4a8dff':v==1?'#ff5a5a':'#4a3d78';x.fillRect(lx,500,W,250);x.fillStyle='#0e0a1c55';x.fillRect(lx,500,W,70);
+    x.fillStyle='#fff';x.font=F(30);const nm=(d.locs&&d.locs[i])||'';x.fillText(nm.length>7?nm.slice(0,7):nm,lx+W/2,536);x.font=F(80);x.fillText(v==0?'승':v==1?'패':'무',lx+W/2,665);});
+  x.fillStyle='#ffcf40';x.font=F(54);x.fillText(`🔥 연속 ${stNow()}일째`,540,840);
+  x.fillStyle='#b9add6';x.font=F(32);x.fillText('hoochi1213.github.io/play/film-roll',540,950);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;const name=`film-roll-${TODAY}.png`;
+  try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:shareText()});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash('이미지를 저장했습니다');}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-share]')){share();return;}
+  if(e.target.closest('[data-card]')){makeCard();return;}
   if(e.target.closest('[data-again]')){newGame();return;}
   const un=e.target.closest('[data-un]');if(un){unplace(+un.dataset.un);return;}
   const h=e.target.closest('[data-h]');if(h&&G.phase=='play'){const i=+h.dataset.h;G.sel=G.sel===i?null:i;render();return;}
@@ -479,7 +509,7 @@ $('#retBtn').onclick=()=>{if(G.phase!='play')return;log('후퇴했습니다.');f
 $('#speedBtn').onclick=()=>{SPEED=SPEED==1?.45:1;$('#speedBtn').textContent=SPEED==1?'연출: 보통':'연출: 빠르게';};
 $('#newBtn').onclick=()=>{if(G&&G.phase!='reveal')newGame(false);};
 $('#dailyBtn').onclick=()=>{if(G&&G.phase!='reveal')newGame(true);};
-buildSprites().then(()=>newGame(true));
+buildSprites().then(()=>{newGame(true);renderToday();});setInterval(renderToday,60000);
 }
 </script>
 <script>
@@ -523,5 +553,6 @@ btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('dk-sound',on?
 window.__dkSfx=play;
 })();
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "caf3a7a3608e4a4e802395a9ab54a818"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
