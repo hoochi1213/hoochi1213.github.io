@@ -15,7 +15,7 @@
 <meta property="og:title" content="현상 — 잠상을 꺼내는 일 — 36 EXP.">
 <meta property="og:description" content="찍은 필름에는 아직 눈에 보이지 않는 잠상(潛像)만 있습니다. 현상액이 빛 받은 은 결정을 금속 은으로 바꾸고, 정착액이 남은 은염을 씻어내야 비로소 빛 아래 꺼낼 수 있는 네거티브가 됩니다.">
 <meta property="og:url" content="https://hoochi1213.github.io/learn/develop/">
-<meta property="og:image" content="https://hoochi1213.github.io/photos/og.jpg">
+<meta property="og:image" content="https://hoochi1213.github.io/photos/og-rollei35.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
@@ -130,6 +130,8 @@
   <div class="wrap" style="margin-top:28px">
     <p class="mono" style="color:var(--ink)">사진 출처 · Wikimedia Commons</p>
     <ul class="credits">
+      <li><b>롤라이35</b> <a href="https://commons.wikimedia.org/wiki/File:Rollei_35_Camera_(7169624013).jpg">Rollei 35 Camera</a> · Don DeBold · CC BY 2.0</li>
+      <li><b>롤라이35</b> <a href="https://commons.wikimedia.org/wiki/File:Wikicommons_kamera_rollei35_rrt877.jpg">Wikicommons kamera rollei35</a> · RRT877 · CC0</li>
       <li><b>카메라</b> <a href="https://commons.wikimedia.org/wiki/File:Nikon_FM2_camera.jpg">Nikon FM2 camera</a> · Gaurav Dhwaj Khadka · CC BY-SA 4.0</li>
       <li><b>필름</b> <a href="https://commons.wikimedia.org/wiki/File:Cinestill_800Tungsten_Xpro_C-41_135_film_cartridge_(01).jpg">Cinestill 800T cartridge</a> · El Grafo · CC BY-SA 4.0</li>
       <li><b>촬영</b> <a href="https://commons.wikimedia.org/wiki/File:Nikon_FM2_-_arri%C3%A8re_ouvert.jpg">Nikon FM2 - arrière ouvert</a> · BastienM · CC BY-SA 3.0</li>
@@ -219,6 +221,15 @@
     el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
       el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));onChange(b.dataset.k);});
   }
+
+  /* 첫 화면 롤라이35: 누르면 찰칵, 한 롤(36장)까지 세기 */
+  const rl=$('#rollei');
+  if(rl){const say=$('#rlSay'),cnt=$('#rlCnt');let n=0;try{n=+localStorage.getItem('36exp-rollei')||0}catch(e){}
+    cnt.textContent=n;
+    const LINES=['찰칵!','좋은 빛이에요','한 장 더?','필름 감는 중…','지금 이 순간','초점은 3m!'];
+    rl.addEventListener('click',()=>{n=n>=36?1:n+1;try{localStorage.setItem('36exp-rollei',n)}catch(e){}
+      cnt.textContent=n;say.textContent=n===36?'한 롤 완주! 현상하러 가요':LINES[n%LINES.length];
+      rl.classList.remove('shot');void rl.offsetWidth;rl.classList.add('shot');});}
 
 /* 현상 타이머 */
   const COMBOS=[

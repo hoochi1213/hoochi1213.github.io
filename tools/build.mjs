@@ -346,7 +346,7 @@ const listPage = (rel, name, desc, items, img) => { const url = `${BASE}${rel}/`
 };
 listPage('camera', '필름 카메라 종류별 가이드', '판형과 형식에 따라 나눈 10가지 필름 카메라. 원리, 추천 기종, 중고로 살 때 확인할 것, 대략적인 시세를 정리했습니다.',
   [...CAMS.map(c => ({href: `${CAM_SLUG[c.img]}/`, img: `cam-${c.img}.jpg`, n: c.n, tag: c.f, d: c.d})),
-   ...MODELS.map(md => ({href: `${md.slug}/`, img: md.pics[0][0], n: md.n, tag: '기종', d: md.lede}))], 'camera.jpg');
+   ...MODELS.map(md => ({href: `${md.slug}/`, img: md.pics[0][0], n: md.n, tag: '기종', d: md.lede}))], 'rollei35.jpg');
 listPage('film', '필름별 가이드', `처음 고르기 좋은 필름 ${FILM_PAGES.length}종의 특징, 노출 팁, 현상 방법, 가격을 정리했습니다.`,
   FILM_PAGES.map(f0 => { const f = filmFull(f0); return {href: `${f.slug}/`, img: f.img, n: f.n, tag: `ISO ${f.iso}`, d: f.why}; }), 'film.jpg');
 
@@ -390,7 +390,7 @@ listPage('compare', '필름 비교', '헷갈리는 필름 두 가지를 나란�
 
 // 6) FAQ
 { const url = `${BASE}faq/`; urls.push(url);
-  write('faq', head({title: '필름 사진 자주 묻는 질문 12가지 — 36 EXP.', desc: '공항 엑스레이, 유통기한 지난 필름, 현상 비용, ISO 고르기 등 필름 사진을 시작할 때 가장 많이 묻는 질문과 답.', url, img: 'og.jpg',
+  write('faq', head({title: '필름 사진 자주 묻는 질문 12가지 — 36 EXP.', desc: '공항 엑스레이, 유통기한 지난 필름, 현상 비용, ISO 고르기 등 필름 사진을 시작할 때 가장 많이 묻는 질문과 답.', url, img: 'og-rollei35.jpg',
     ld: {'@context':'https://schema.org','@graph':[{'@type':'FAQPage',mainEntity:FAQ.map(x => ({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a.replace(/<[^>]+>/g, '')}}))},
       crumbLd([['36 EXP.',BASE],['자주 묻는 질문',url]])]}}).replaceAll('../../', '../') + `
 <p class="crumb"><a href="../">36 EXP.</a> / 자주 묻는 질문</p>
@@ -506,7 +506,7 @@ const POLICY = [
 ];
 for (const p of POLICY) {
   const url = `${BASE}${p.slug}/`; urls.push(url);
-  write(p.slug, head({title: p.title, desc: p.desc, url, img: 'og.jpg',
+  write(p.slug, head({title: p.title, desc: p.desc, url, img: 'og-rollei35.jpg',
     ld: {'@context':'https://schema.org','@graph':[{'@type':p.type,name:p.t,url,inLanguage:'ko',dateModified:POLICY_DATE,isPartOf:{'@type':'WebSite',name:'36 EXP.',url:BASE}},crumbLd([['36 EXP.',BASE],[p.t,url]])]}}).replaceAll('../../', '../') + `
 <p class="crumb"><a href="../">36 EXP.</a> / ${p.t}</p>
 <h1>${p.t}</h1><p class="lede">${p.lede}</p>
@@ -522,7 +522,7 @@ ${p.body}
   const bw = G.filter(g => g.bw), col = G.filter(g => !g.bw);
   const grid = list => `<div class="mygal">${list.map(g => `<a href="../photos/mine/${g.f}"><img src="../photos/mine/${g.f}" alt="${esc(g.alt)}" width="${g.w}" height="${g.h}" loading="lazy"></a>`).join('')}</div>`;
   const desc = `36 EXP. 운영자가 필름 카메라로 직접 찍은 사진 ${G.length}장. 흑백 ${bw.length}장, 컬러 ${col.length}장을 골목, 간판, 바다 풍경 위주로 모았습니다.`;
-  write('gallery', head({title: `직접 찍은 필름 사진 ${G.length}장 — 36 EXP.`, desc, url, img: 'og.jpg',
+  write('gallery', head({title: `직접 찍은 필름 사진 ${G.length}장 — 36 EXP.`, desc, url, img: 'og-rollei35.jpg',
     ld: {'@context':'https://schema.org','@graph':[{'@type':'ImageGallery',name:'직접 찍은 필름 사진',url,inLanguage:'ko',dateModified:POLICY_DATE,author:{'@type':'Person',name:'김재현'},
       image:G.slice(0, 10).map(g => ({'@type':'ImageObject',contentUrl:`${BASE}photos/mine/${g.f}`,caption:g.alt,creator:{'@type':'Person',name:'김재현'}}))},
       crumbLd([['36 EXP.',BASE],['직접 찍은 사진',url]])]}}).replaceAll('../../', '../') + `
@@ -545,7 +545,7 @@ ${grid(col)}
 }
 
 // 6-1z) 404 페이지 (GitHub Pages는 루트 404.html을 씀 — 어느 깊이에서든 열리도록 절대 경로 사용)
-fs.writeFileSync(path.join(ROOT, '404.html'), head({title: '페이지를 찾을 수 없습니다 — 36 EXP.', desc: '요청한 페이지가 없거나 주소가 바뀌었습니다.', url: `${BASE}404.html`, img: 'og.jpg',
+fs.writeFileSync(path.join(ROOT, '404.html'), head({title: '페이지를 찾을 수 없습니다 — 36 EXP.', desc: '요청한 페이지가 없거나 주소가 바뀌었습니다.', url: `${BASE}404.html`, img: 'og-rollei35.jpg',
   ld: {'@context':'https://schema.org','@type':'WebPage',name:'404'}}).replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">').replaceAll('../../', '/') + `
 <h1>페이지를 찾을 수 없습니다</h1>
 <p class="lede">주소가 바뀌었거나 없는 페이지입니다. 아래에서 찾는 내용을 골라 보세요.</p>
@@ -617,7 +617,7 @@ ${body}
 ` + foot([]), [...(NOTE_REL[n.slug] || []), R.lab(), R.faq()]);
 });
 listPage('notes', '사진 노트', '운영자가 필름 카메라로 직접 찍은 사진과 함께, 그 장면을 찍을 때 신경 쓴 노출·구도·필름 선택을 정리한 글입니다.',
-  NOTES.map(n => ({href: `${n.slug}/`, img: `mine/${n.pics[0][0]}`, n: n.t, tag: '', d: n.s})), 'og.jpg');
+  NOTES.map(n => ({href: `${n.slug}/`, img: `mine/${n.pics[0][0]}`, n: n.t, tag: '', d: n.s})), 'og-rollei35.jpg');
 
 // 6-1b) 필름 가격·단종 현황
 { const url = `${BASE}prices/`; urls.push(url);

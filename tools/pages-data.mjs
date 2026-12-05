@@ -237,7 +237,7 @@ export const FAQ = [
 export const PHOTO_CREDIT = {
   'cam-ps.jpg':'Olympus_%CE%BC_mju_II','cam-slr.jpg':'Pentax_K1000','cam-af.jpg':'Nikon_F100.jpg','cam-rf.jpg':'Leica_M6',
   'cam-half.jpg':'Olympus_Pen_EE-2','cam-tlr.jpg':'Retro_Rolleiflex','cam-mf.jpg':'Hasselblad_500c','cam-lf.jpg':'Sinar_F',
-  'cam-toy.jpg':'Holga_120N','cam-inst.jpg':'Polaroid_SX-70','camera.jpg':'Nikon_FM2_camera','shoot.jpg':'Nikon_FM2_-_arri',
+  'cam-toy.jpg':'Holga_120N','cam-inst.jpg':'Polaroid_SX-70','camera.jpg':'Nikon_FM2_camera','rollei35.jpg':'Rollei_35_Camera_(7169624013)','rollei35-strap.jpg':'rollei35_rrt877','shoot.jpg':'Nikon_FM2_-_arri',
   'm-bigmini.jpg':'Konica_Big_Mini','m-t2.jpg':'Contax_T2','m-ae1.jpg':'Canon_AE-1','m-om1.jpg':'Olympus_OM-1',
   'm-eos5.jpg':'Canon_EOS_5','m-dynax7.jpg':'Minolta_Dynax_7','m-canonet.jpg':'Canonet-QL17','m-bessar.jpg':'Bessa_R',
   'm-penf.jpg':'Olympus_Pen_F.jpg','m-penee3.jpg':'Olympus_Pen_EE3','m-yashicamat.jpg':'Yashica_Mat-124G','m-c330.jpg':'Mamiya_C_330',

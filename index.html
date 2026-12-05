@@ -14,7 +14,7 @@
 <meta property="og:title" content="36 EXP. — 필름에 관한 거의 모든 것">
 <meta property="og:description" content="카메라 고르기부터 촬영·현상·인화·보관까지, 첫 롤을 끝까지 완주하는 필름 사진 가이드.">
 <meta property="og:url" content="https://hoochi1213.github.io/">
-<meta property="og:image" content="https://hoochi1213.github.io/photos/og.jpg">
+<meta property="og:image" content="https://hoochi1213.github.io/photos/og-rollei35.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
@@ -41,12 +41,17 @@
 
 <main class="wrap" id="top">
   <div class="hero">
-    <h1>필름에 관한<br><em>거의</em> 모든 것</h1>
     <div>
+    <h1>필름에 관한<br><em>거의</em> 모든 것</h1>
       <p class="intro">카메라를 고르는 일부터 필름을 넣고, 찍고, 현상하고, 인화하고, 서랍에 넣어두기까지. 처음 필름을 손에 쥔 사람이 <strong>한 롤을 끝까지 완주할 수 있도록</strong> 필요한 정보를 한 장의 밀착 인화지처럼 펼쳐두었습니다.</p>
       <a class="cta" href="film-finder/">나에게 맞는 필름 찾기 <span aria-hidden="true">→</span></a>
       <div class="meta mono"><span>135 FORMAT</span><span>ISO 400</span><span>9 FRAMES</span><span>2026 ED.</span></div>
     </div>
+    <button class="rollei" id="rollei" type="button" aria-label="롤라이35 셔터 누르기">
+      <span class="rl-card"><img src="photos/rollei35-strap.jpg" alt="손목 스트랩이 달린 롤라이35 필름 카메라" width="600" height="396"><span class="rl-flash" aria-hidden="true"></span></span>
+      <span class="rl-cap"><span>오늘의 카메라 · Rollei 35</span><span class="mono">▸ <b id="rlCnt">0</b> / 36</span></span>
+      <span class="rl-say" id="rlSay" aria-live="polite">눌러 보세요</span>
+    </button>
   </div>
 
   <section class="today" aria-labelledby="today-h">
@@ -91,7 +96,7 @@
   <nav class="sheet" aria-label="목차">
     <a class="frame" href="film-finder/"><div class="img"><img src="photos/portra.jpg" alt=""><span class="num">▸ 0 · 00A</span><div><div class="t">나에게 맞는 필름</div><div class="s">질문 6개로 첫 롤 고르기</div></div></div></a>
     <a class="frame" href="simulator/"><div class="img"><img src="photos/x-portra160b.jpg" alt=""><span class="num">▸ 0 · 0A</span><div><div class="t">필름 시뮬레이터</div><div class="s">내 사진을 필름 느낌으로</div></div></div></a>
-    <a class="frame" href="learn/camera/"><div class="img"><img src="photos/camera.jpg" alt=""><span class="num">▸ 1 · 1A</span><div><div class="t">카메라</div><div class="s">판형과 형식, 처음 살 때</div></div></div></a>
+    <a class="frame" href="learn/camera/"><div class="img"><img src="photos/rollei35.jpg" alt=""><span class="num">▸ 1 · 1A</span><div><div class="t">카메라</div><div class="s">판형과 형식, 처음 살 때</div></div></div></a>
     <a class="frame" href="learn/film/"><div class="img"><img src="photos/film.jpg" alt=""><span class="num">▸ 2 · 2A</span><div><div class="t">필름</div><div class="s">컬러 네거·흑백·슬라이드</div></div></div></a>
     <a class="frame" href="learn/shoot/"><div class="img"><img src="photos/shoot.jpg" alt=""><span class="num">▸ 3 · 3A</span><div><div class="t">촬영</div><div class="s">노출, 써니 16, 장전</div></div></div></a>
     <a class="frame" href="learn/develop/"><div class="img"><img src="photos/develop.jpg" alt=""><span class="num">▸ 4 · 4A</span><div><div class="t">현상</div><div class="s">C-41·E-6·흑백 자가현상</div></div></div></a>
@@ -121,6 +126,8 @@
   <div class="wrap" style="margin-top:28px">
     <p class="mono" style="color:var(--ink)">사진 출처 · Wikimedia Commons</p>
     <ul class="credits">
+      <li><b>롤라이35</b> <a href="https://commons.wikimedia.org/wiki/File:Rollei_35_Camera_(7169624013).jpg">Rollei 35 Camera</a> · Don DeBold · CC BY 2.0</li>
+      <li><b>롤라이35</b> <a href="https://commons.wikimedia.org/wiki/File:Wikicommons_kamera_rollei35_rrt877.jpg">Wikicommons kamera rollei35</a> · RRT877 · CC0</li>
       <li><b>카메라</b> <a href="https://commons.wikimedia.org/wiki/File:Nikon_FM2_camera.jpg">Nikon FM2 camera</a> · Gaurav Dhwaj Khadka · CC BY-SA 4.0</li>
       <li><b>필름</b> <a href="https://commons.wikimedia.org/wiki/File:Cinestill_800Tungsten_Xpro_C-41_135_film_cartridge_(01).jpg">Cinestill 800T cartridge</a> · El Grafo · CC BY-SA 4.0</li>
       <li><b>촬영</b> <a href="https://commons.wikimedia.org/wiki/File:Nikon_FM2_-_arri%C3%A8re_ouvert.jpg">Nikon FM2 - arrière ouvert</a> · BastienM · CC BY-SA 3.0</li>
@@ -212,6 +219,15 @@
     el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
       el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));onChange(b.dataset.k);});
   }
+
+  /* 첫 화면 롤라이35: 누르면 찰칵, 한 롤(36장)까지 세기 */
+  const rl=$('#rollei');
+  if(rl){const say=$('#rlSay'),cnt=$('#rlCnt');let n=0;try{n=+localStorage.getItem('36exp-rollei')||0}catch(e){}
+    cnt.textContent=n;
+    const LINES=['찰칵!','좋은 빛이에요','한 장 더?','필름 감는 중…','지금 이 순간','초점은 3m!'];
+    rl.addEventListener('click',()=>{n=n>=36?1:n+1;try{localStorage.setItem('36exp-rollei',n)}catch(e){}
+      cnt.textContent=n;say.textContent=n===36?'한 롤 완주! 현상하러 가요':LINES[n%LINES.length];
+      rl.classList.remove('shot');void rl.offsetWidth;rl.classList.add('shot');});}
 
 })();
 </script>
