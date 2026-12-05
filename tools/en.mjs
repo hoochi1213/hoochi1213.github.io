@@ -2,6 +2,7 @@
 // New English pages: add an entry to EN_NOTES (ideas) or EN_PAGES (site info).
 import fs from 'node:fs';
 import path from 'node:path';
+import {EN_FILMS} from './en-films.mjs';
 
 const OWNER = 'Jaehyun Kim (hoochi)', MAIL = 'hoochi1213@gmail.com', POLICY_DATE = 'December 3, 2026';
 
@@ -233,7 +234,7 @@ export function buildEn({ROOT, BASE, esc, urls}) {
 <header class="bar">
   <div class="wrap">
     <a class="logo" href="/en/"><b>36 EXP.</b><span class="mono">Film Archive</span></a>
-    <nav class="nav" aria-label="Menu"><a href="/en/">Home</a><a href="/en/notes/">Ideas</a><a href="/en/about/">About</a><a href="/" lang="ko">한국어</a></nav>
+    <nav class="nav" aria-label="Menu"><a href="/en/">Home</a><a href="/en/notes/">Ideas</a><a href="/en/film/">Films</a><a href="/en/about/">About</a><a href="/" lang="ko">한국어</a></nav>
   </div>
 </header>
 <main class="wrap page">
@@ -251,6 +252,8 @@ export function buildEn({ROOT, BASE, esc, urls}) {
   const crumb = items => ({'@type':'BreadcrumbList',itemListElement:items.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
   const card = (href, img, n, d) => `<a style="display:grid;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);padding:12px;background:var(--panel)" href="${href}"><img src="/photos/mine/${img}" alt="" loading="lazy" style="width:100%;aspect-ratio:3/2;object-fit:cover"><b style="font-family:var(--f-display);font-weight:500;font-size:17px">${esc(n)}</b><span style="font-size:13px;color:var(--ink-2)">${esc(d)}</span></a>`;
 
+  const filmCard = f => `<a style="display:grid;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);padding:12px;background:var(--panel)" href="/en/film/${f.slug}/"><img src="/photos/${f.photo}" alt="" loading="lazy" style="width:100%;aspect-ratio:3/2;object-fit:cover"><b style="font-family:var(--f-display);font-weight:500;font-size:17px">${esc(f.n)}</b><span style="font-size:13px;color:var(--ink-2)">ISO ${f.iso} · ${esc(f.type)}. ${esc(f.s)}</span></a>`;
+
   // Home
   urls.push(EN);
   write('', head({title:'36 EXP. — film photography ideas, missions and guides', desc:'Playful ideas for shooting film: missions for a whole roll, games and projects, from a personal film photography archive.', url:EN, img:'og.jpg', ko:BASE,
@@ -259,6 +262,9 @@ export function buildEn({ROOT, BASE, esc, urls}) {
 <p class="lede">36 EXP. is a film photography archive. The English edition collects missions, games and projects that make 36 frames more fun to shoot. New ideas are added every week.</p>
 <h2>Latest ideas</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">${EN_NOTES.map(n => card(`/en/notes/${n.slug}/`, n.pics[0][0], n.t, n.s)).join('')}</div>
+<h2>Film stocks</h2>
+<p>Plain-language guides to popular film stocks: how they look, how to expose them and what to tell the lab.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">${EN_FILMS.map(f => filmCard(f)).join('')}</div>
 <h2>About this site</h2>
 <p>The site started in Korean as a guide to cameras, film stocks, developing and scanning, with a directory of Korean film labs. The English edition is growing one page at a time. Read more <a href="/en/about/">about the author</a>, or browse the <a href="/gallery/">film photo gallery</a> (captions in Korean).</p>
 ` + foot);
@@ -288,6 +294,55 @@ ${body}
 </div>
 ${EN_NOTES.length > 1 ? `<h2>More ideas</h2><div class="links">${EN_NOTES.filter(x => x !== n).map(x => `<a class="chip" href="/en/notes/${x.slug}/">${esc(x.t)}</a>`).join('')}</div>` : `<p><a href="/en/notes/">More ideas are on the way →</a></p>`}
 ` + foot);
+  }
+
+  // Film stock pages (tools/en-films.mjs)
+  { const url = `${EN}film/`; urls.push(url);
+    write('film', head({title:'Film stock guides for beginners — 36 EXP.', desc:'Plain-language guides to popular 35mm and 120 film stocks: Kodak Portra 400, Gold 200, Tri-X 400, Ilford HP5 Plus and CineStill 800T.', url, img:'portra.jpg', ko:`${BASE}film/`,
+      ld:{'@context':'https://schema.org','@graph':[{'@type':'CollectionPage',name:'Film stocks',url,inLanguage:'en'},crumb([['36 EXP.',EN],['Film stocks',url]])]}}) + `
+<p class="crumb"><a href="/en/">36 EXP.</a> / Film stocks</p>
+<h1>Film stock guides</h1>
+<p class="lede">How each film looks, how to expose it, and what to tell the lab. Written for people who are choosing their first few rolls.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">${EN_FILMS.map(f => filmCard(f)).join('')}</div>
+<p class="meta" style="margin-top:18px">More stocks are being translated from the <a href="/film/" lang="ko">Korean edition</a>, which covers 20 films.</p>
+` + foot); }
+  // Sunny 16 chart converted to the film's speed
+  const SH = [1/4000,1/2000,1/1000,1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4,1/2,1];
+  const LIGHT = [['Bright sun, crisp shadows',15,8],['Thin cloud',14,8],['Overcast',13,5.6],['Open shade on a sunny day',12,4],['Just before sunset',11,2.8],['By a bright window',9,2],['Ordinary indoor lighting',6,2]];
+  const chart = iso => `<div class="scroll"><table class="labtbl"><thead><tr><th>Light</th><th>Aperture</th><th>Shutter speed</th></tr></thead><tbody>${LIGHT.map(([n, ev, fn]) => {
+    const t = fn * fn / 2 ** (ev + Math.log2(iso / 100)); const sp = SH.reduce((a, b) => Math.abs(Math.log2(b / t)) < Math.abs(Math.log2(a / t)) ? b : a);
+    const warn = t > 1 ? ' (tripod, over 1 s)' : sp >= 1/30 ? ' (watch for camera shake)' : '';
+    return `<tr><td>${n}</td><td class="n">f/${fn}</td><td class="n">${sp >= 1 ? sp + ' s' : '1/' + Math.round(1 / sp) + ' s'}${warn}</td></tr>`; }).join('')}</tbody></table></div>`;
+  for (const f of EN_FILMS) {
+    const url = `${EN}film/${f.slug}/`; urls.push(url);
+    const [ct, cu, ca, cl] = f.credit;
+    const others = f.alt.map(a => EN_FILMS.find(x => x.slug === a)).filter(Boolean);
+    write(`film/${f.slug}`, head({title:`${f.n}: look, exposure and lab tips — 36 EXP.`, desc:f.d, url, img:f.photo, ko:`${BASE}film/${f.slug}/`,
+      ld:{'@context':'https://schema.org','@graph':[{'@type':'Article',headline:`${f.n} guide`,description:f.d,image:`${BASE}photos/${f.photo}`,inLanguage:'en',mainEntityOfPage:url,author:{'@type':'Person',name:OWNER}},crumb([['36 EXP.',EN],['Film stocks',`${EN}film/`],[f.n,url]])]}}) + `
+<p class="crumb"><a href="/en/">36 EXP.</a> / <a href="/en/film/">Film stocks</a> / ${esc(f.n)}</p>
+<h1>${esc(f.n)}</h1>
+<p class="lede">${esc(f.s)}</p>
+<p class="meta">ISO ${f.iso} · ${esc(f.proc)} · updated December 2026 · <a href="/film/${f.slug}/" lang="ko">한국어</a></p>
+<figure class="gallery" style="margin:20px 0 8px;max-width:760px"><img src="/photos/${f.photo}" alt="A photo taken on ${esc(f.n)}"><figcaption>Shot on ${esc(f.n)} · <a href="${cu}">${esc(ct)}</a> by ${esc(ca)}, ${esc(cl)}, via Wikimedia Commons (resized)</figcaption></figure>
+<div class="guide-body" style="max-width:760px">
+<h2>At a glance</h2>
+<div class="scroll"><table class="labtbl"><tbody>
+<tr><th>Speed</th><td>ISO ${f.iso}</td></tr><tr><th>Type</th><td>${esc(f.type)}</td></tr><tr><th>Process</th><td>${esc(f.proc)}</td></tr><tr><th>Formats</th><td>${esc(f.fmt)}</td></tr>
+<tr><th>Best for</th><td>${esc(f.best)}</td></tr><tr><th>Price</th><td>about ${f.price[0]} for a 35mm roll of 36 (${esc(f.price[1])}, checked October 2026)</td></tr>
+</tbody></table></div>
+<p><b>Quick tip:</b> ${esc(f.tip)}</p>
+${f.body}
+<h2>Starting exposures at ISO ${f.iso}</h2>
+<p>A starting point if you have no light meter, based on the sunny 16 rule converted to this film's speed. ${f.proc === 'C-41' ? 'With negative film, if you are unsure, use the next slower shutter speed (more light).' : 'Black-and-white negative film also prefers a little extra light to too little.'}</p>
+${chart(f.iso)}
+<p class="meta">Open the aperture one stop and use the next faster shutter speed to keep the same exposure. Real light varies with place and season, so treat these as a guide.</p>
+</div>
+${others.length ? `<h2>Compare</h2><div class="links">${others.map(x => `<a class="chip" href="/en/film/${x.slug}/">${esc(x.n)}</a>`).join('')}<a class="chip" href="/en/film/">All film stocks</a></div>` : ''}
+` + foot);
+    // Korean page ↔ English page (hreflang both ways)
+    const koFile = path.join(ROOT, 'film', f.slug, 'index.html');
+    if (fs.existsSync(koFile)) { let k = fs.readFileSync(koFile, 'utf8');
+      if (!k.includes('hreflang="en"')) { k = k.replace(/(<link rel="canonical" href="([^"]+)">)/, `$1\n<link rel="alternate" hreflang="ko" href="$2">\n<link rel="alternate" hreflang="en" href="${url}">`); fs.writeFileSync(koFile, k); } }
   }
 
   // Site information pages
