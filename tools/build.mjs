@@ -775,6 +775,7 @@ fill('films', `<p class="pagelinks"><span class="mono">필름별 가이드</span
 { const NEW = [...NOTES].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const md = d => d.replace(/^\d+-0?(\d+)-0?(\d+)$/, '$1월 $2일');
   fill('new', `<div class="fresh-list">${NEW.map(n => `<a href="notes/${n.slug}/"><img src="photos/mine/${n.pics[0][0]}" alt="" loading="lazy"><div class="tx"><span class="d">NEW · ${md(n.date)}</span><b>${esc(n.t)}</b><span class="s">${esc(n.s)}</span></div></a>`).join('')}</div>`); }
+index = index.replace(/\/\*cp\*\/[\s\S]*?\/\*cp\*\//, () => `/*cp*/${JSON.stringify(CP_FILM)}/*cp*/`); // 필름 테스트 결과의 쿠팡 링크
 fs.writeFileSync(indexPath, index);
 
 // 7-1) 첫 화면(허브)과 섹션 페이지 — 원본 tools/home.src.html을 나눠서 만든다

@@ -1449,6 +1449,8 @@ footer p{margin:0;max-width:60ch}
       ['특별한 날을 위한 한 롤','여행, 기념일, 밤 외출',{cinestill:2,velvia:2,portra160:1}]]},
   ];
   const PN={c41:['C-41','p-c41'],bw:['B&W','p-bw'],e6:['E-6','p-e6']};
+  const QZ_SLUG={portra400:'portra-400',portra160:'portra-160',gold:'gold-200',ektar:'ektar-100',velvia:'fujifilm-velvia-50',cinestill:'cinestill-800t',hp5:'ilford-hp5-plus',trix:'kodak-tri-x-400'};
+  const QZ_CP=/*cp*/{"cinestill-400d":"https://link.coupang.com/a/jcvPPmJ7lJ","cinestill-800t":"https://link.coupang.com/a/jcvu5kEmSy","ektar-100":"https://link.coupang.com/a/jcvtBSeBLE","fomapan-100":"https://link.coupang.com/a/jcvPTc9UPc","fujifilm-provia-100f":"https://link.coupang.com/a/jcvPXzEzIG","fujifilm-velvia-50":"https://link.coupang.com/a/jcvP1kS0lM","gold-200":"https://link.coupang.com/a/jcvsoKvYbI","harman-phoenix-200":"https://link.coupang.com/a/jcvP5ghoXJ","ilford-delta-3200":"https://link.coupang.com/a/jcvP9iBhPU","ilford-fp4-plus":"https://link.coupang.com/a/jcvRBVLCO4","ilford-hp5-plus":"https://link.coupang.com/a/jcvRF8kkai","ilford-xp2-super":"https://link.coupang.com/a/jcvRJGjrYi","kentmere-pan-400":"https://link.coupang.com/a/jcvvkeX8Gy","kodak-ektachrome-e100":"https://link.coupang.com/a/jcvvci3igK","kodak-t-max-400":"https://link.coupang.com/a/jcvRNzAuw8","kodak-tri-x-400":"https://link.coupang.com/a/jcvtuuD91E","kodak-ultramax-400":"https://link.coupang.com/a/jcvsgO19To","portra-160":"https://link.coupang.com/a/jcvRRzFUdw","portra-400":"https://link.coupang.com/a/jcvuGo4vDg","portra-800":"https://link.coupang.com/a/jcvRVenyQ8"}/*cp*/; /* 쿠팡 파트너스 링크: tools/coupang.mjs에서 빌드 때 채움 */
   let qi=0,picks=[];
   const stage=$('#qStage'),dots=$('#qDots'),cnt=$('#qCount');
   function drawDots(){dots.innerHTML=QS.map((_,i)=>`<i class="${i<picks.length||i===qi&&qi<QS.length?'on':''}"></i>`).join('')}
@@ -1474,17 +1476,48 @@ footer p{margin:0;max-width:60ch}
         <div class="spec"><span class="pill ${PN[top.p][1]}">${PN[top.p][0]}</span><span class="pill p-ecn">ISO ${top.iso}</span></div>
         <p class="why">${esc(top.why)}</p>
         <dl><dt>이럴 때</dt><dd>${esc(top.when)}</dd><dt>어울리는 카메라</dt><dd>${esc(top.cam)}</dd><dt>찍을 때 팁</dt><dd>${esc(top.tip)}</dd></dl>
-        <p class="alt">두 번째로 잘 맞는 필름은 <b>${esc(alt.n)}</b>. ${esc(alt.when)}에 어울려요.</p>
-        <div class="btns"><button class="btn" type="button" id="qAgain">다시 해보기</button><button class="btn ghost" type="button" id="qCopy">결과 복사하기</button><span class="copied" id="qCopied" hidden>복사했어요</span></div>
+        <p class="alt">두 번째로 잘 맞는 필름은 <a href="film/${QZ_SLUG[r[1][0]]}/"><b>${esc(alt.n)}</b></a>. ${esc(alt.when)}에 어울려요.</p>
+        <div class="btns" style="margin-bottom:12px"><a class="btn" href="film/${QZ_SLUG[r[0][0]]}/">${esc(top.n)} 자세히 보기</a>${QZ_CP[QZ_SLUG[r[0][0]]]?`<a class="btn ghost" href="${QZ_CP[QZ_SLUG[r[0][0]]]}" rel="sponsored nofollow noopener" target="_blank">쿠팡에서 가격 보기</a>`:''}</div>
+        <div class="btns"><button class="btn" type="button" id="qCard">결과 이미지 저장·공유</button><button class="btn ghost" type="button" id="qCopy">결과 복사하기</button><button class="btn ghost" type="button" id="qAgain">다시 해보기</button><span class="copied" id="qCopied" hidden>복사했어요</span></div>
+        ${QZ_CP[QZ_SLUG[r[0][0]]]?'<p class="meta" style="font-size:11.5px;color:var(--ink-2);margin-top:12px">쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>':''}
       </div></div>`;
     $('#qAgain').addEventListener('click',()=>{qi=0;picks=[];showQ();$('#quiz').scrollIntoView({block:'start'})});
     $('#qCopy').addEventListener('click',()=>{
-      const t=`나에게 맞는 필름은 ${top.n} (ISO ${top.iso}). ${top.why} — 36 EXP. 필름 테스트 https://hoochi1213.github.io/#quiz`;
+      const t=`나에게 맞는 필름은 ${top.n} (ISO ${top.iso}). ${top.why} — 36 EXP. 필름 테스트 https://hoochi1213.github.io/film-finder/`;
       const ok=()=>{$('#qCopied').hidden=false;setTimeout(()=>$('#qCopied').hidden=true,2000)};
       try{navigator.clipboard.writeText(t).then(ok,()=>{})}catch(e){}
     });
   }
+  async function qzCard(top){
+    try{await document.fonts.ready}catch(e){}
+    const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    const F=(w,n,f)=>`${w} ${n}px ${f||'Hahmlet'},"Apple SD Gothic Neo",serif`,M=(n)=>`500 ${n}px "IBM Plex Mono",monospace`;
+    x.fillStyle='#f3efe6';x.fillRect(0,0,W,H);
+    const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='photos/'+top.img});
+    const px=60,py=150,pw=W-120,ph=640;
+    x.fillStyle='#fffdf8';x.fillRect(px-18,py-18,pw+36,ph+80);
+    if(im){const s=Math.max(pw/im.width,ph/im.height),sw=pw/s,sh=ph/s;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,px,py,pw,ph)}
+    x.fillStyle='#6b645a';x.font=M(24);x.fillText(top.fr,px,py+ph+44);
+    x.fillStyle='#2a2e35';x.font=M(28);x.fillText('36 EXP. ▸ 나에게 맞는 필름',60,90);
+    x.fillStyle='#56719a';x.font=F(500,34,'"IBM Plex Sans KR"');x.fillText('당신의 첫 롤은',60,py+ph+140);
+    x.fillStyle='#2a2e35';x.font=F(700,76);x.fillText(top.n,56,py+ph+226);
+    x.fillStyle='#6b645a';x.font=M(28);x.fillText(`ISO ${top.iso}  ·  ${PN[top.p][0]}`,60,py+ph+276);
+    x.fillStyle='#2a2e35';x.font=F(400,32,'"IBM Plex Sans KR"');
+    let line='',y=py+ph+336;const words=top.why.split(' ');
+    for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>W-120){x.fillText(line,60,y);y+=46;line=w}else line=t}
+    if(line)x.fillText(line,60,y);
+    x.fillStyle='#56719a';x.font=M(24);x.fillText('hoochi1213.github.io/film-finder',60,H-50);
+    /* 사진 저작자 표기(CC 라이선스): 페이지 하단 출처 목록에서 찾음 */
+    const lab={portra400:'Portra 400',portra160:'Portra 160',gold:'Gold 200',ektar:'Ektar 100',velvia:'Velvia',cinestill:'CineStill 800T',hp5:'HP5 Plus',trix:'Tri-X 400'}[Object.keys(RES).find(k=>RES[k]===top)];
+    const li=[...document.querySelectorAll('.credits li')].find(l=>l.querySelector('b')&&l.querySelector('b').textContent.trim()===lab);
+    if(li){const t=li.textContent.replace(lab,'').trim().replace(/\s+/g,' ');x.fillStyle='#8a8378';x.font=F(400,19,'"IBM Plex Sans KR"');x.fillText(('사진: '+t+' · Wikimedia Commons').slice(0,90),60,H-92);}
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return;
+    const name='36exp-film-'+QZ_SLUG[Object.keys(RES).find(k=>RES[k]===top)]+'.png';
+    try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:`나에게 맞는 필름은 ${top.n} — 36 EXP. https://hoochi1213.github.io/film-finder/`});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  }
   stage.addEventListener('click',e=>{
+    if(e.target.closest('#qCard')){const r=score();qzCard(RES[r[0][0]]);return}
     const o=e.target.closest('.q-opt');
     if(o){picks[qi]=+o.dataset.i;picks.length=qi+1;qi++;qi<QS.length?showQ():showRes();return}
     if(e.target.closest('.q-back')&&qi>0){qi--;picks.length=qi;showQ()}
