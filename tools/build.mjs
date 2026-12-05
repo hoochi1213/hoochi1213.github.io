@@ -34,7 +34,7 @@ const krUrl = k => `https://prod.danawa.com/info/?pcode=${k.pcode}`;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://hoochi1213.github.io/';
-const indexPath = path.join(ROOT, 'index.html');
+const indexPath = path.join(ROOT, 'tools/home.src.html'); // 첫 화면과 섹션 페이지의 원본 (index.html·learn/·film-finder/·simulator/는 생성 파일)
 let index = fs.readFileSync(indexPath, 'utf8');
 
 const grab = (start, end) => {
@@ -55,7 +55,7 @@ const filmRow = n => FILMS.find(f => f[0] === n);
 const filmBySlug = Object.fromEntries(FILM_PAGES.map(f => [f.slug, f]));
 const filmByName = Object.fromEntries(FILM_PAGES.map(f => [f.n, f]));
 const camByKey = Object.fromEntries(CAMS.map(c => [c.img, c]));
-const filmLink = n => filmByName[n] ? `../../film/${filmByName[n].slug}/` : `../../#film`;
+const filmLink = n => filmByName[n] ? `../../film/${filmByName[n].slug}/` : `../../learn/film/`;
 
 // 1) 공용 스타일
 const css = index.slice(index.indexOf('<style>\n') + 8, index.indexOf('</style>', index.indexOf('<style>\n')));
@@ -156,7 +156,7 @@ const head = ({title, desc, url, img, ld}) => `<!doctype html>
   <div class="wrap">
     <a class="logo" href="../../"><b>36 EXP.</b><span class="mono">Film Archive</span></a>
     <nav class="nav" aria-label="메뉴">
-      <a href="../../#quiz">필름 테스트</a><a href="../../guide/">가이드</a><a href="../../camera/">카메라</a><a href="../../film/">필름</a><a href="../../prices/">가격·단종</a><a href="../../#develop">현상</a><a href="../../lab/">현상소</a><a href="../../faq/">자주 묻는 질문</a><a href="../../notes/">사진 노트</a>
+      <a href="../../film-finder/">필름 테스트</a><a href="../../guide/">가이드</a><a href="../../camera/">카메라</a><a href="../../film/">필름</a><a href="../../prices/">가격·단종</a><a href="../../learn/develop/">현상</a><a href="../../lab/">현상소</a><a href="../../faq/">자주 묻는 질문</a><a href="../../notes/">사진 노트</a>
     </nav>
   </div>
 </header>
@@ -409,10 +409,10 @@ const POLICY = [
 <p>카메라 고르기부터 필름 선택, 촬영, 현상, 인화, 스캔, 보관, 현상소 이용까지 필름 사진의 전 과정을 순서대로 정리합니다. 카메라 유형 10가지와 인기 기종 5종, 필름 20종, 필름 비교 3편, 따라 하기 가이드 8편, 전국 지역별 현상소 목록을 제공합니다.</p>
 <h2>직접 써 보는 도구</h2>
 <ul>
-<li><a href="../#quiz">필름 테스트</a> — 6개 질문에 답하면 나에게 맞는 필름을 추천합니다.</li>
-<li><a href="../#sim">필름 시뮬레이터</a> — 내 사진에 필름 느낌을 입혀 비교하고 저장합니다. 사진은 기기 안에서만 처리됩니다.</li>
+<li><a href="../film-finder/">필름 테스트</a> — 6개 질문에 답하면 나에게 맞는 필름을 추천합니다.</li>
+<li><a href="../simulator/">필름 시뮬레이터</a> — 내 사진에 필름 느낌을 입혀 비교하고 저장합니다. 사진은 기기 안에서만 처리됩니다.</li>
 <li><a href="../guide/sunny-16/">써니 16 계산기</a> — 노출계 없이 조리개와 셔터 속도를 정합니다.</li>
-<li><a href="../#develop">흑백 현상 타이머</a> — 현상 단계별 시간을 안내합니다.</li>
+<li><a href="../learn/develop/">흑백 현상 타이머</a> — 현상 단계별 시간을 안내합니다.</li>
 </ul>
 <h2>직접 찍은 사진</h2>
 <p>운영자가 필름 카메라로 찍고 현상소에서 스캔한 사진을 <a href="../gallery/">갤러리</a>에 모아 두었습니다. 사람이 나온 컷은 싣지 않습니다.</p>
@@ -711,7 +711,7 @@ ${LABS.filter(l => l.r === r).map(l => `<tr><td>${l.u ? `<a href="${l.u}" rel="n
 <li><b>기본 스캔과 고해상도 스캔</b>: 휴대폰·SNS용이면 기본으로 충분하고, 크게 인화할 계획이면 고해상도를 고르세요.</li>
 <li><b>흑백과 슬라이드</b>는 받는 곳이 적고 며칠 더 걸립니다. 표에서 가격이 있는 곳을 고르세요.</li>
 <li><b>푸시 현상(+1, +2)</b>이나 하프프레임 스캔 방식은 접수할 때 롤마다 적어 주세요.</li>
-<li>맡기는 순서와 요청 사항 쓰는 법은 <a href="../#lab">현상소 맡기는 법</a>에 정리했습니다.</li>
+<li>맡기는 순서와 요청 사항 쓰는 법은 <a href="../learn/lab/">현상소 맡기는 법</a>에 정리했습니다.</li>
 </ul>
 ` + foot(['lab.jpg']).replaceAll('../../', '../'));
 }
@@ -776,6 +776,75 @@ fill('films', `<p class="pagelinks"><span class="mono">필름별 가이드</span
   const md = d => d.replace(/^\d+-0?(\d+)-0?(\d+)$/, '$1월 $2일');
   fill('new', `<div class="fresh-list">${NEW.map(n => `<a href="notes/${n.slug}/"><img src="photos/mine/${n.pics[0][0]}" alt="" loading="lazy"><div class="tx"><span class="d">NEW · ${md(n.date)}</span><b>${esc(n.t)}</b><span class="s">${esc(n.s)}</span></div></a>`).join('')}</div>`); }
 fs.writeFileSync(indexPath, index);
+
+// 7-1) 첫 화면(허브)과 섹션 페이지 — 원본 tools/home.src.html을 나눠서 만든다
+//  index.html: 표지·오늘의 놀이·새 글·목차 카드만. 섹션은 각자 페이지로.
+{ const SEC = [
+    {id:'quiz', slug:'film-finder', js:['/* 필름 찾기 테스트 */', '/* 필름 시뮬레이터']},
+    {id:'sim', slug:'simulator', js:['/* 필름 시뮬레이터', '\n})();\n</script>']},
+    {id:'camera', slug:'learn/camera', js:['/* 카메라 */', '/* 필름 */'], dlg:true},
+    {id:'film', slug:'learn/film', js:['/* 필름 */', '/* 써니 16 */']},
+    {id:'shoot', slug:'learn/shoot', js:['/* 써니 16 */', '/* 현상 타이머 */']},
+    {id:'develop', slug:'learn/develop', js:['/* 현상 타이머 */', '/* 용어 */']},
+    {id:'print', slug:'learn/print'},
+    {id:'scan', slug:'learn/scan'},
+    {id:'keep', slug:'learn/keep'},
+    {id:'lab', slug:'learn/lab'},
+    {id:'words', slug:'learn/words', js:['/* 용어 */', '/* 필름 찾기 테스트 */']},
+  ];
+  const LEARN = SEC.filter(s => s.slug.startsWith('learn/'));
+  const src = index;
+  const cut = (a, b, from = 0) => { const i = src.indexOf(a, from); const j = src.indexOf(b, i + a.length); if (i < 0 || j < 0) throw new Error('home cut: ' + a); return src.slice(i, j); };
+  const headEnd = src.indexOf('<main class="wrap" id="top">');
+  const firstSec = src.indexOf('  <!-- 00 QUIZ -->'), mainEnd = src.indexOf('</main>', firstSec);
+  const dlgHtml = cut('<dialog class="camdlg"', '<footer>');
+  const footHtml = cut('<footer>', '<script>\n(function(){');
+  const tailHtml = src.slice(src.indexOf('<!-- Cloudflare Web Analytics -->', src.indexOf('<script>\n(function(){')));
+  const jsCommon = cut('<script>\n(function(){', '  /* 카메라 */');
+  // 섹션 앵커(#camera 등) → 새 페이지 주소. <base href="/">를 쓰는 섹션 페이지와 첫 화면 모두 같은 상대 주소를 쓴다
+  const MAP = Object.fromEntries(SEC.map(s => [s.id, s.slug + '/']));
+  const relink = h => h.replace(/href="#(quiz|sim|camera|film|shoot|develop|print|scan|keep|lab|words)"/g, (m, id) => `href="${MAP[id]}"`);
+  const hubHead = src.slice(0, headEnd).replace(/<style>\n[\s\S]*?<\/style>/, '<link rel="stylesheet" href="assets/site.css">'); // 스타일은 공용 파일로
+  const secHtml = id => { const i = src.indexOf(`<section id="${id}">`); return src.slice(i, src.indexOf('\n  </section>', i) + 13); };
+
+  // 첫 화면
+  let hub = relink(hubHead) + `<main class="wrap" id="top">` + relink(src.slice(headEnd + 28, firstSec))
+    .replace('<a class="frame" href="learn/camera/">', `<a class="frame" href="film-finder/"><div class="img"><img src="photos/portra.jpg" alt=""><span class="num">▸ 0 · 00A</span><div><div class="t">나에게 맞는 필름</div><div class="s">질문 6개로 첫 롤 고르기</div></div></div></a>
+    <a class="frame" href="simulator/"><div class="img"><img src="photos/x-portra160b.jpg" alt=""><span class="num">▸ 0 · 0A</span><div><div class="t">필름 시뮬레이터</div><div class="s">내 사진을 필름 느낌으로</div></div></div></a>
+    <a class="frame" href="learn/camera/">`)
+    .replace('▸ 목차 — 프레임을 눌러 이동', '▸ 목차 — 프레임을 눌러 들어가기')
+    + `</main>\n\n` + footHtml
+    + `<script>\n(function(){\n  /* 예전 주소(#camera 등)로 들어오면 새 페이지로 */\n  const M=${JSON.stringify(MAP)};const h=location.hash.slice(1);if(M[h]){location.replace(M[h]);return;}\n`
+    + jsCommon.replace('<script>\n(function(){\n', '') + `})();\n</script>\n\n` + tailHtml;
+  fs.writeFileSync(path.join(ROOT, 'index.html'), hub);
+
+  // 섹션 페이지
+  SEC.forEach((s, k) => {
+    let sec = relink(secHtml(s.id));
+    const h2 = sec.match(/<h2>([\s\S]*?)<\/h2>/);
+    const title = h2[1].replace(/<small>/, '— ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const desc = (sec.match(/<p class="lede">([\s\S]*?)<\/p>/) || [, ''])[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 150);
+    sec = sec.replace(h2[0], `<h1>${h2[1]}</h1>`);
+    const url = `${BASE}${s.slug}/`; urls.push(url);
+    const crumbName = s.slug.startsWith('learn/') ? '필름 사진 기초' : null;
+    const li = LEARN.indexOf(s);
+    const pn = li < 0 ? '' : `<nav class="pn" aria-label="이전·다음">${li > 0 ? `<a href="${LEARN[li - 1].slug}/">← ${esc(secHtml(LEARN[li - 1].id).match(/<h2>([^<]*)/)[1].trim())}</a>` : '<span></span>'}${li < LEARN.length - 1 ? `<a href="${LEARN[li + 1].slug}/">${esc(secHtml(LEARN[li + 1].id).match(/<h2>([^<]*)/)[1].trim())} →</a>` : '<span></span>'}</nav>`;
+    let head = relink(hubHead)
+      .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} — 36 EXP.</title>`)
+      .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)
+      .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
+      .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)} — 36 EXP.`)
+      .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(desc)}`)
+      .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+      .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/">')
+      .replace('<a class="logo" href="#top">', '<a class="logo" href="./">')
+      .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebPage',name:title,url,inLanguage:'ko'},crumbLd([['36 EXP.',BASE],...(crumbName ? [[crumbName,`${BASE}learn/camera/`]] : []),[title,url]])]})}</script>`);
+    if (!head.includes('<base href="/">')) throw new Error('base');
+    const js = s.js ? cut(s.js[0], s.js[1], src.indexOf('<script>\n(function(){')) : ''; // 스타일 주석과 이름이 겹쳐서 스크립트 안에서만 찾는다
+    write(s.slug, head + `<main class="wrap page-sec">\n<p class="crumb"><a href="./">36 EXP.</a> / ${crumbName ? `<a href="learn/camera/">${crumbName}</a> / ` : ''}${esc(title.split(' — ')[0])}</p>\n${sec}\n${pn}\n</main>\n\n${s.dlg ? dlgHtml : ''}${footHtml}`
+      + `<script>\n(function(){\n${jsCommon.replace('<script>\n(function(){\n', '')}${js}${s.id === 'sim' ? '' : ''}\n})();\n</script>\n\n` + tailHtml);
+  });
+}
 
 // 6-9) 오늘의 필름 퀴즈 (play/daily-quiz/, 하루 한 문제)
 { const url = `${BASE}play/daily-quiz/`;

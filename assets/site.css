@@ -105,6 +105,7 @@ a{color:inherit}
 .frame:hover .img img,.frame:focus-visible .img img{filter:none}
 .frame:hover .img::before,.frame:focus-visible .img::before{opacity:0}
 @media (prefers-reduced-motion: reduce){.frame .img img,.frame .img::before{transition:none}}
+@media (max-width:560px){.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.frame{padding:18px 4px}.frame .img{padding:8px 9px}.frame .t{font-size:17px}.frame .s{font-size:10.5px}.frame .num{font-size:9px}}
 
 /* 필름 그레인: 페이지 전체에 아주 옅게 */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:var(--grain);
@@ -171,6 +172,13 @@ section::before{content:"▸ 36EXP  ·  SAFETY FILM  ·  135  ·  ▸ 36EXP  · 
 .res .alt{font-size:13px;color:var(--ink-2);border-top:1px dashed var(--rule);padding-top:12px;margin:0 0 16px}
 .res .alt b{color:var(--ink);font-weight:500}
 .copied{font-size:12px;color:var(--accent);margin-left:8px}
+/* 섹션 페이지 */
+.page-sec section{padding-block:18px 8px}
+.page-sec .crumb{font-size:12px;color:var(--ink-2);margin:28px 0 0}
+.page-sec .crumb a{color:var(--ink-2)}
+.pn{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--ink);margin:56px 0 8px;padding-top:14px;font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;font-family:var(--f-display);font-weight:500}
+.pn a:hover{color:var(--accent)}
 
 /* 필름 시뮬레이터 */
 .sim{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -219,8 +227,8 @@ section::before{content:"▸ 36EXP  ·  SAFETY FILM  ·  135  ·  ▸ 36EXP  · 
 section{padding-block:72px 8px;scroll-margin-top:56px}
 .sec-head{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;border-top:1px solid var(--ink);padding-top:14px;margin-bottom:34px}
 .sec-head .edge{color:var(--accent);margin:0;line-height:1.6}
-.sec-head h2{font-family:var(--f-display);font-weight:700;font-size:clamp(32px,4.6vw,52px);letter-spacing:-.035em;line-height:1.05;margin:0 0 10px}
-.sec-head h2 small{font-weight:300;font-size:.45em;letter-spacing:0;color:var(--ink-2);margin-left:10px}
+.sec-head :is(h1,h2){font-family:var(--f-display);font-weight:700;font-size:clamp(32px,4.6vw,52px);letter-spacing:-.035em;line-height:1.05;margin:0 0 10px}
+.sec-head :is(h1,h2) small{font-weight:300;font-size:.45em;letter-spacing:0;color:var(--ink-2);margin-left:10px}
 .sec-head p.lede{margin:0;max-width:62ch;color:var(--ink-2)}
 @media (max-width:760px){.sec-head{grid-template-columns:1fr;gap:4px}}
 
