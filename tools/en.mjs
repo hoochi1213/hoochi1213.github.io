@@ -256,7 +256,7 @@ export function buildEn({ROOT, BASE, esc, urls}) {
 
   // Home
   urls.push(EN);
-  write('', head({title:'36 EXP. — film photography ideas, missions and guides', desc:'Playful ideas for shooting film: missions for a whole roll, games and projects, from a personal film photography archive.', url:EN, img:'og-rollei35.jpg', ko:BASE,
+  write('', head({title:'36 EXP. — film photography ideas, missions and guides', desc:'Playful ideas for shooting film: missions for a whole roll, games and projects, from a personal film photography archive.', url:EN, img:'og-rollei35-v2.jpg', ko:BASE,
     ld:{'@context':'https://schema.org','@type':'WebSite',name:'36 EXP.',url:EN,inLanguage:'en'}}) + `
 <h1>Ideas for your next roll of film</h1>
 <p class="lede">36 EXP. is a film photography archive. The English edition collects missions, games and projects that make 36 frames more fun to shoot. New ideas are added every week.</p>
@@ -271,7 +271,7 @@ export function buildEn({ROOT, BASE, esc, urls}) {
 
   // Ideas list + articles
   { const url = `${EN}notes/`; urls.push(url);
-    write('notes', head({title:'Film photography ideas — 36 EXP.', desc:'Missions, games and projects for shooting film, with photos shot on film by the author.', url, img:'og-rollei35.jpg', ko:`${BASE}notes/`,
+    write('notes', head({title:'Film photography ideas — 36 EXP.', desc:'Missions, games and projects for shooting film, with photos shot on film by the author.', url, img:'og-rollei35-v2.jpg', ko:`${BASE}notes/`,
       ld:{'@context':'https://schema.org','@graph':[{'@type':'CollectionPage',name:'Ideas',url,inLanguage:'en'},crumb([['36 EXP.',EN],['Ideas',url]])]}}) + `
 <p class="crumb"><a href="/en/">36 EXP.</a> / Ideas</p>
 <h1>Ideas</h1>
@@ -348,7 +348,7 @@ ${others.length ? `<h2>Compare</h2><div class="links">${others.map(x => `<a clas
   // Site information pages
   for (const p of EN_PAGES) {
     const url = `${EN}${p.slug}/`; urls.push(url);
-    write(p.slug, head({title:p.title, desc:p.desc, url, img:'og-rollei35.jpg', ko:`${BASE}${p.slug}/`,
+    write(p.slug, head({title:p.title, desc:p.desc, url, img:'og-rollei35-v2.jpg', ko:`${BASE}${p.slug}/`,
       ld:{'@context':'https://schema.org','@graph':[{'@type':'WebPage',name:p.t,url,inLanguage:'en'},crumb([['36 EXP.',EN],[p.t,url]])]}}) + `
 <p class="crumb"><a href="/en/">36 EXP.</a> / ${p.t}</p>
 <h1>${p.t}</h1><p class="lede">${p.lede}</p>
